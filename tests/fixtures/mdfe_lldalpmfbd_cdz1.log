@@ -1,0 +1,35 @@
+2026-08-01 09:17:32.584 [ INFO ]: Starting MDFE-Processor....
+2026-08-01 09:17:38.611 [ INFO ]: extraParams => mappingId=LLDALPMFBD_CDZ1
+2026-08-01 09:17:38.612 [ INFO ]: Setting System Property - mappingId ->LLDALPMFBD_CDZ1
+2026-08-01 09:17:38.616 [ INFO ]: Read config Json for App Id :: bdp_agent_bd_dataplatform_general
+2026-08-01 09:17:38.617 [ INFO ]: Json SQL :: SELECT MetadataJson FROM mdfe.MDFECONFIGS where AppId = 'bdp_agent_bd_dataplatform_general' limit 1
+2026-08-01 09:18:10.181 [ INFO ]: Record found for appId :: bdp_agent_bd_dataplatform_general
+2026-08-01 09:18:13.259 [ INFO ]: Mdfe Setup Vo :: MdfeSetupVO{keyVault='kyv13603s1pr01', adls='sasnw13603s1pr01', rootPath='scripts/mdfe/', keyVaultLinkedService='ls_kyv_mdp', mdfePlatform='synapse'}
+2026-08-01 09:18:13.511 [ INFO ]: Setting Property sparkVersion -> 5.13 to Summary Properties
+2026-08-01 09:18:13.511 [ INFO ]: Setting Property sqlDWisolateLevel -> READ_COMMITTED to Summary Properties
+2026-08-01 09:18:13.511 [ INFO ]: Setting Property sqlDWpartCol -> PersonID to Summary Properties
+2026-08-01 09:18:13.512 [ INFO ]: Filtering Mappings based on input Mapping Ids :: LLDALPMFBD_CDZ1
+2026-08-01 09:18:13.727 [ INFO ]: Started Executing Mappings for AppID :: bdp_agent_bd_dataplatform_general with spark app id :: application_1785562808839_0077
+2026-08-01 09:18:13.729 [ INFO ]: Executing mapping id :: LLDALPMFBD_CDZ1
+2026-08-01 09:18:13.779 [ INFO ]: Source Stage started
+2026-08-01 09:18:13.786 [ INFO ]: Requested CSV source configs - escape -> ~,ignoreLeadingWhiteSpace -> false,delimiter -> |,ignoreTrailingWhiteSpace -> false,header -> true,multiLine -> true
+2026-08-01 09:18:13.786 [ INFO ]: Configuring CSV source done
+2026-08-01 09:18:13.786 [ INFO ]: Reading Csv File Source Started
+2026-08-01 09:18:14.704 [ INFO ]: Reading Csv File Source Completed
+2026-08-01 09:18:14.705 [ INFO ]: Source Stage completed
+2026-08-01 09:18:14.705 [ INFO ]: Persisting Source DataFrame in MEMORY_AND_DISK
+2026-08-01 09:29:47.871 [ INFO ]: Source Stage Dataframe count :: 67361764
+2026-08-01 09:29:47.874 [ INFO ]: DQ validation started
+2026-08-01 09:29:47.874 [ INFO ]: DQ rules doesn't exist
+2026-08-01 09:29:47.902 [ INFO ]: Transformation-RulesQuery:: SELECT DDS_AL_CO AS DDS_AL_CO,DDS_AL_POLNUM AS DDS_AL_POLNUM,DDS_AL_RIDNUM AS DDS_AL_RIDNUM,DDS_AL_YY AS DDS_AL_YY,DDS_AL_MM AS DDS_AL_MM,DDS_AL_DD AS DDS_AL_DD,DDS_AL_SID AS DDS_AL_SID,DDS_AL_FLDN AS DDS_AL_FLDN,DDS_AL_OLDFLD AS DDS_AL_OLDFLD,DDS_AL_NEWFLD AS DDS_AL_NEWFLD,DDS_AL_USER AS DDS_AL_USER,DDS_AL_TIME AS DDS_AL_TIME,D000 AS D000,from_utc_timestamp(current_timestamp(), 'Asia/Dhaka') AS INS_TS,from_utc_timestamp(current_timestamp(), 'Asia/Dhaka') AS UPDT_TS,'OLAS' AS SOR_NM,MD5(concat(coalesce(trim(DDS_AL_CO), ''), coalesce(trim(DDS_AL_POLNUM), ''), coalesce(trim(DDS_AL_RIDNUM), ''), coalesce(trim(DDS_AL_YY), ''), coalesce(trim(DDS_AL_MM), ''), coalesce(trim(DDS_AL_DD), ''), coalesce(trim(DDS_AL_SID), ''), coalesce(trim(DDS_AL_FLDN), ''), coalesce(trim(DDS_AL_OLDFLD), ''), coalesce(trim(DDS_AL_NEWFLD), ''), coalesce(trim(DDS_AL_USER), ''), coalesce(trim(DDS_AL_TIME), ''), coalesce(trim(D000), ''))) AS MD5_KEY,'N' AS DEL_FLG FROM SOR_DQ_DF_TABLE
+2026-08-01 09:29:48.066 [ INFO ]: Transformations Executed Successfully
+2026-08-01 09:29:48.067 [ INFO ]: Extended Mappings ChainedTransformations count :: 0
+2026-08-01 09:29:48.069 [ INFO ]: Sink Stage Started
+2026-08-01 09:29:48.074 [ INFO ]: Starting Delta Sink Configs
+2026-08-01 09:29:48.077 [ INFO ]: Sink Configured. Ready to Write Data
+2026-08-01 09:29:48.411 [ INFO ]: Write Dataframe to DELTA Table
+2026-08-01 09:29:48.422 [ INFO ]: Primary Key Columns :: List()
+2026-08-01 09:29:48.422 [ INFO ]: Do TRUNCATE + APPEND
+2026-08-01 09:29:50.002 [ INFO ]: Truncating table.
+2026-08-01 09:37:27.274 [ INFO ]: Completed audit-data writing to mdfe.MDFE_AUDIT_LOGS table....
+2026-08-01 09:37:27.326 [ ERROR ]: [DELTA_EXCEED_CHAR_VARCHAR_LIMIT] Exceeds char/varchar type length limitation. Failed check: (isnull('DDS_AL_NEWFLD') OR (length('DDS_AL_NEWFLD') <= 50)).

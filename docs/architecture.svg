@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 950" width="1280" height="950" role="img" aria-label="Synapse Sentinel architecture: read-only incident agent for Azure Synapse">
+  <title>Synapse Sentinel — read-only incident agent for Azure Synapse</title>
+
+  <defs>
+    <style>
+      .bg      { fill: #F6F7F9; }
+      .card    { fill: #FFFFFF; stroke: #D8DEE6; stroke-width: 1.25; }
+      .card-em { fill: #FFFFFF; stroke: #46688A; stroke-width: 2; }
+      .agentbox{ fill: #FBFCFD; stroke: #46688A; stroke-width: 1.5; stroke-dasharray: 2 4; }
+      .title   { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-weight: 700; fill: #0E1A2B; }
+      .sub     { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-weight: 400; fill: #6B7A8C; }
+      .band    { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-weight: 700; fill: #8B98A8;
+                 font-size: 11px; letter-spacing: 1.6px; }
+      .h       { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-weight: 600; font-size: 14.5px; fill: #0E1A2B; }
+      .d       { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; font-size: 10.5px; fill: #7A879A; }
+      .dn      { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 11px; fill: #7A879A; }
+      .guard   { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-weight: 700; fill: #2C7A5B;
+                 font-size: 10.5px; letter-spacing: 1.5px; }
+      .flow    { stroke: #46688A; stroke-width: 1.6; fill: none; }
+      .flowg   { stroke: #2C7A5B; stroke-width: 1.6; fill: none; }
+      .loop    { stroke: #C87A24; stroke-width: 1.4; fill: none; stroke-dasharray: 4 3; }
+      .deny    { stroke: #B3BCC8; stroke-width: 1.6; fill: none; stroke-dasharray: 6 5; }
+      .strike  { stroke: #C0392B; stroke-width: 2.4; }
+    </style>
+
+    <marker id="a-steel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#46688A"/>
+    </marker>
+    <marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2C7A5B"/>
+    </marker>
+    <marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#C87A24"/>
+    </marker>
+    <marker id="a-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#B3BCC8"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1280" height="950"/>
+
+  <!-- ================= header ================= -->
+  <text class="title" x="48" y="62" font-size="28">Synapse Sentinel</text>
+  <text class="sub" x="48" y="86" font-size="14.5">Read-only incident agent — detects, explains and proposes fixes for Azure Synapse failures. Never writes code.</text>
+  <line x1="48" y1="108" x2="1232" y2="108" stroke="#D8DEE6" stroke-width="1"/>
+
+  <!-- ================= trust boundary ================= -->
+  <line x1="316" y1="140" x2="316" y2="790" stroke="#2C7A5B" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <rect x="298" y="386" width="36" height="150" rx="4" fill="#F6F7F9"/>
+  <text class="guard" transform="translate(320,536) rotate(-90)">T R U S T   B O U N D A R Y</text>
+
+  <!-- ================= band labels ================= -->
+  <text class="band" x="48"  y="146">SOURCE SYSTEMS</text>
+  <text class="band" x="348" y="146">INGEST &amp; NORMALIZE</text>
+  <text class="band" x="616" y="146">REASONING AGENT — LANGGRAPH</text>
+  <text class="band" x="968" y="146">EMIT</text>
+
+  <!-- ================= column A: sources ================= -->
+  <g>
+    <rect class="card" x="48" y="168" width="236" height="72" rx="6"/>
+    <text class="h" x="66" y="196">Synapse pipelines</text>
+    <text class="d" x="66" y="216">queryPipelineRuns</text>
+    <text class="d" x="66" y="231">queryActivityruns</text>
+  </g>
+  <g>
+    <rect class="card" x="48" y="256" width="236" height="72" rx="6"/>
+    <text class="h" x="66" y="284">Spark pools</text>
+    <text class="dn" x="66" y="304">Driver + executor stack traces</text>
+    <text class="dn" x="66" y="319">reached via a second hop</text>
+  </g>
+  <g>
+    <rect class="card" x="48" y="344" width="236" height="72" rx="6"/>
+    <text class="h" x="66" y="372">SQL pools</text>
+    <text class="dn" x="66" y="392">Dedicated + serverless</text>
+    <text class="dn" x="66" y="407">request failures</text>
+  </g>
+  <g>
+    <rect class="card-em" x="48" y="432" width="236" height="84" rx="6"/>
+    <text class="h" x="66" y="460">Azure DevOps Repos</text>
+    <text class="d" x="66" y="480">/pipeline /notebook</text>
+    <text class="d" x="66" y="495">/sqlscript /dataset</text>
+    <text class="dn" x="66" y="510">Collaboration branch, read scope</text>
+  </g>
+  <g>
+    <rect class="card" x="48" y="532" width="236" height="84" rx="6" stroke-dasharray="3 3"/>
+    <text class="h" x="66" y="560">Code outside the repo</text>
+    <text class="dn" x="66" y="580">SQL procs in the pool · wheels</text>
+    <text class="dn" x="66" y="595">on ADLS · external table schemas</text>
+    <text class="dn" x="66" y="610" fill="#C87A24">Separate collectors required</text>
+  </g>
+
+  <!-- ================= column B: ingest ================= -->
+  <g>
+    <rect class="card" x="348" y="168" width="236" height="72" rx="6"/>
+    <text class="h" x="366" y="196">Poller</text>
+    <text class="dn" x="366" y="216">MSAL service principal, Reader</text>
+    <text class="dn" x="366" y="231">3 min cycle, overlapping watermark</text>
+  </g>
+  <g>
+    <rect class="card" x="348" y="256" width="236" height="72" rx="6"/>
+    <text class="h" x="366" y="284">Redact</text>
+    <text class="dn" x="366" y="304">Strip policy numbers and row values</text>
+    <text class="dn" x="366" y="319">that Synapse echoes into messages</text>
+  </g>
+  <g>
+    <rect class="card" x="348" y="344" width="236" height="72" rx="6"/>
+    <text class="h" x="366" y="372">Fingerprint</text>
+    <text class="dn" x="366" y="392">Normalize GUIDs, timestamps,</text>
+    <text class="dn" x="366" y="407">literals, paths → stable hash</text>
+  </g>
+  <g>
+    <rect class="card-em" x="348" y="432" width="236" height="96" rx="6"/>
+    <text class="h" x="366" y="460">Dedup gate</text>
+    <text class="dn" x="366" y="480">Seen hash → attach to incident,</text>
+    <text class="dn" x="366" y="495">serve cached fix, no model call</text>
+    <text class="dn" x="366" y="514" fill="#2C7A5B">Stops retry storms and LLM spend</text>
+  </g>
+
+  <!-- ================= column C: agent ================= -->
+  <rect class="agentbox" x="616" y="160" width="320" height="516" rx="8"/>
+
+  <g>
+    <rect class="card" x="640" y="188" width="272" height="66" rx="6"/>
+    <text class="h" x="658" y="214">1 · Retrieve</text>
+    <text class="dn" x="658" y="234">Exact artifact by name first,</text>
+    <text class="dn" x="658" y="249">Qdrant only for surrounding context</text>
+  </g>
+  <g>
+    <rect class="card" x="640" y="272" width="272" height="66" rx="6"/>
+    <text class="h" x="658" y="298">2 · Classify</text>
+    <text class="dn" x="658" y="318">Data quality · config · capacity ·</text>
+    <text class="dn" x="658" y="333">code defect · transient infra</text>
+  </g>
+  <g>
+    <rect class="card" x="640" y="356" width="272" height="66" rx="6"/>
+    <text class="h" x="658" y="382">3 · Diagnose</text>
+    <text class="dn" x="658" y="402">Root cause with citations to</text>
+    <text class="dn" x="658" y="417">file path and notebook cell</text>
+  </g>
+  <g>
+    <rect class="card" x="640" y="440" width="272" height="66" rx="6"/>
+    <text class="h" x="658" y="466">4 · Suggest</text>
+    <text class="dn" x="658" y="486">Unified diff as text, plus the</text>
+    <text class="dn" x="658" y="501">improvement it is expected to give</text>
+  </g>
+  <g>
+    <rect class="card-em" x="640" y="524" width="272" height="80" rx="6" stroke="#C87A24"/>
+    <text class="h" x="658" y="550">5 · Critic</text>
+    <text class="dn" x="658" y="570">Rejects any column, parameter or</text>
+    <text class="dn" x="658" y="585">linked service absent from the corpus</text>
+  </g>
+  <text class="dn" x="640" y="632" fill="#C87A24">Failed check returns to Diagnose — two attempts, then</text>
+  <text class="dn" x="640" y="648" fill="#C87A24">the ticket is raised with evidence but no proposed fix.</text>
+
+  <!-- critic retry loop -->
+  <path class="loop" d="M 640,564 L 616,564 L 604,564 Q 594,564 594,554 L 594,399 Q 594,389 604,389 L 640,389" marker-end="url(#a-amber)"/>
+
+  <!-- ================= column D: emit ================= -->
+  <g>
+    <rect class="card" x="968" y="188" width="264" height="88" rx="6"/>
+    <text class="h" x="986" y="216">Azure DevOps Boards</text>
+    <text class="d" x="986" y="236">POST _apis/wit/workitems/$Bug</text>
+    <text class="dn" x="986" y="253">JSON Patch · WIQL dedup on the</text>
+    <text class="dn" x="986" y="268">fingerprint tag before every create</text>
+  </g>
+  <g>
+    <rect class="card" x="968" y="296" width="264" height="88" rx="6"/>
+    <text class="h" x="986" y="324">Incident store</text>
+    <text class="dn" x="986" y="344">Postgres — fingerprint, occurrences,</text>
+    <text class="dn" x="986" y="359">cached resolution, work item id,</text>
+    <text class="dn" x="986" y="374">accepted or rejected outcome</text>
+  </g>
+  <g>
+    <rect class="card" x="968" y="404" width="264" height="88" rx="6"/>
+    <text class="h" x="986" y="432">Power BI</text>
+    <text class="dn" x="986" y="452">Reads the incident store, not Boards</text>
+    <text class="dn" x="986" y="467">MTTR · top clusters · volume trend</text>
+    <text class="dn" x="986" y="482">suggestion acceptance rate</text>
+  </g>
+  <g>
+    <rect class="card" x="968" y="512" width="264" height="88" rx="6" stroke-dasharray="3 3"/>
+    <text class="h" x="986" y="540">Engineer reviews</text>
+    <text class="dn" x="986" y="560">Reads the diff, decides, and opens</text>
+    <text class="dn" x="986" y="575">the pull request by hand.</text>
+    <text class="dn" x="986" y="590" fill="#2C7A5B">The only path code ever changes.</text>
+  </g>
+
+  <!-- ================= flow arrows ================= -->
+  <path class="flowg" d="M 284,204 L 340,204" marker-end="url(#a-green)"/>
+  <path class="flowg" d="M 284,292 L 300,292 L 300,222 L 340,222" marker-end="url(#a-green)"/>
+  <path class="flowg" d="M 284,380 L 300,380 L 300,240 L 340,240" marker-end="url(#a-green)"/>
+  <path class="flowg" d="M 284,474 L 306,474 L 306,221 L 640,221" marker-end="url(#a-green)" opacity="0.55"/>
+
+  <path class="flow" d="M 584,204 L 610,204 L 610,221 L 640,221" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 466,240 L 466,256" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 466,328 L 466,344" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 466,416 L 466,432" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 584,480 L 600,480 L 600,700 L 1100,700 L 1100,600" marker-end="url(#a-steel)" opacity="0.5"/>
+  <text class="dn" x="616" y="694" fill="#7A879A">cached resolution path — no model call</text>
+
+  <path class="flow" d="M 780,254 L 780,272" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 780,338 L 780,356" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 780,422 L 780,440" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 780,506 L 780,524" marker-end="url(#a-steel)"/>
+
+  <path class="flow" d="M 912,564 L 950,564 L 950,232 L 968,232" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 1100,276 L 1100,296" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 1100,384 L 1100,404" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 1100,492 L 1100,512" marker-end="url(#a-steel)"/>
+
+  <!-- ================= signature: the absent write path ================= -->
+  <line x1="48" y1="748" x2="1232" y2="748" stroke="#D8DEE6" stroke-width="1"/>
+
+  <path class="deny" d="M 900,800 L 200,800" marker-end="url(#a-grey)"/>
+  <line class="strike" x1="528" y1="782" x2="572" y2="818"/>
+  <line class="strike" x1="572" y1="782" x2="528" y2="818"/>
+
+  <text class="guard" x="48" y="786">NO WRITE PATH EXISTS</text>
+  <text class="dn" x="620" y="796" font-size="12">The service principal holds Reader on the workspace and a read-scoped repo token.</text>
+  <text class="dn" x="620" y="814" font-size="12">The agent's toolbelt contains no write verb, so the capability is absent rather than</text>
+  <text class="dn" x="620" y="832" font-size="12">forbidden. Boards is the single outbound write, on a separate credential and host.</text>
+
+  <text class="dn" x="48" y="812">Enforced in IAM and in the</text>
+  <text class="dn" x="48" y="828">HTTP layer — not in a prompt.</text>
+
+  <line x1="48" y1="880" x2="1232" y2="880" stroke="#D8DEE6" stroke-width="1"/>
+  <text class="d" x="48" y="906">Data Insightopia · MetLife Bangladesh — AI incident triage for Azure Synapse</text>
+  <text class="d" x="1232" y="906" text-anchor="end">v1 reference architecture</text>
+</svg>
