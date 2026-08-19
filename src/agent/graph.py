@@ -129,8 +129,9 @@ def build(
     repo: RepoReader,
     store: IncidentStore,
     mdfe: MdfeMetadataReader | None = None,
+    reasoner: Reasoner | None = None,
 ):
-    reasoner = Reasoner(settings)
+    reasoner = reasoner or Reasoner(settings)
 
     graph = StateGraph(AgentState)
     graph.add_node("retrieve", partial(retrieve, repo=repo, store=store, mdfe=mdfe))
