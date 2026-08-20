@@ -58,12 +58,11 @@ class MdfeMetadataReader:
 
     # ---------------- mapping definition ----------------
 
-    def mapping_config(self, app_id: str, mapping_id: str | None = None) -> list[CodeRef]:
-        """The MetadataJson for an AppId, narrowed to the failing mapping.
+    def _metadata_doc(self, app_id: str) -> dict | str | None:
+        """Query and parse MetadataJson for an AppId.
 
-        A single AppId can carry dozens of mappings. Handing the model all of
-        them buries the one that failed, so when the log names a mapping id the
-        JSON is sliced down to it.
+        Returns the parsed dict, the raw string if it failed to parse, or None
+        if no row exists — shared by every reader that needs a mapping.
         """
         rows = self._query(
             f"SELECT MetadataJson FROM {self.config_table} WHERE AppId = %s LIMIT 1",
@@ -71,18 +70,16 @@ class MdfeMetadataReader:
         )
         if not rows:
             log.warning("no MDFECONFIGS row for AppId %s", app_id)
-            return []
+            return None
 
         raw = rows[0].get("MetadataJson") or "{}"
         try:
-            doc = json.loads(raw) if isinstance(raw, str) else raw
+            return json.loads(raw) if isinstance(raw, str) else raw
         except json.JSONDecodeError:
-            return [CodeRef(path=f"MDFECONFIGS[{app_id}]", content=redact_code(str(raw)),
-                            source="mdfe_config")]
+            return str(raw)
 
-        refs: list[CodeRef] = []
-        mappings = doc.get("mappings") or doc.get("Mappings") or []
-
+    def _matched_mappings(self, doc: dict, mapping_id: str | None) -> list[dict]:
+        mappings = doc.get("mappings") or doc.get("Mappings") or [doc]
         if mapping_id:
             matched = [
                 m for m in mappings
@@ -90,8 +87,24 @@ class MdfeMetadataReader:
             ]
             if matched:
                 mappings = matched
+        return mappings
 
-        for mapping in mappings or [doc]:
+    def mapping_config(self, app_id: str, mapping_id: str | None = None) -> list[CodeRef]:
+        """The MetadataJson for an AppId, narrowed to the failing mapping.
+
+        A single AppId can carry dozens of mappings. Handing the model all of
+        them buries the one that failed, so when the log names a mapping id the
+        JSON is sliced down to it.
+        """
+        doc = self._metadata_doc(app_id)
+        if doc is None:
+            return []
+        if isinstance(doc, str):
+            return [CodeRef(path=f"MDFECONFIGS[{app_id}]", content=redact_code(doc),
+                            source="mdfe_config")]
+
+        refs: list[CodeRef] = []
+        for mapping in self._matched_mappings(doc, mapping_id):
             name = mapping.get("mappingId") or mapping.get("MappingId") or app_id
             refs.append(
                 CodeRef(
@@ -102,6 +115,24 @@ class MdfeMetadataReader:
                 )
             )
         return refs
+
+    def target_table_for(self, app_id: str, mapping_id: str | None = None) -> str | None:
+        """The sink table named in the mapping's own config.
+
+        The driver log for a config-driven mapping does not reliably print the
+        target table (tests/fixtures/mdfe_lldalpmfbd_cdz1.log never mentions
+        one), so ErrorEnvelope.target_table is never set by ingest. The mapping
+        definition — already fetched by mapping_config() — is the one place
+        this reliably lives.
+        """
+        doc = self._metadata_doc(app_id)
+        if not isinstance(doc, dict):
+            return None
+        for mapping in self._matched_mappings(doc, mapping_id):
+            table = mapping.get("targetTable") or mapping.get("TargetTable")
+            if table:
+                return table
+        return None
 
     # ---------------- target schema ----------------
 

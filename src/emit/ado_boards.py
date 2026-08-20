@@ -142,6 +142,11 @@ def _render_body(
             f"<p><b>Expected improvement:</b> {esc(suggestion.expected_improvement)}</p>",
             f"<p><i>Review status: {'verified against source' if suggestion.verified else 'UNVERIFIED'}</i></p>",
         ]
+        if not suggestion.verified and suggestion.critic_notes:
+            parts.append(
+                f"<p><b>Unresolved review feedback:</b> {esc(suggestion.critic_notes)} "
+                "— check this before applying anything.</p>"
+            )
     else:
         parts += [
             "<h3>No verified fix</h3>",

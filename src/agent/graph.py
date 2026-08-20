@@ -6,11 +6,13 @@ Graph assembly.
                               +------- rejected -----------+
 
 The exit condition matters more than the loop. After max_critic_retries the
-graph stops and emits the incident with its diagnosis and evidence but no
-suggestion. A ticket that says "here is the failing cell and here is what the
-trace shows, no verified fix" is useful. A ticket carrying a fix that references
-a column nobody has ever created is worse than silence — it costs an engineer
-twenty minutes and it costs the system its credibility.
+graph stops and emits the incident with its diagnosis, evidence and whatever
+suggestion it last produced — verified or not. Suppressing an unverified
+suggestion entirely used to be the default, but it left engineers with nothing
+to react to on the faults the critic couldn't clear in time. Every surface
+that renders a suggestion (email, dashboard) must label review status
+("verified against source" vs "UNVERIFIED") so nobody mistakes one for the
+other.
 """
 
 from __future__ import annotations
@@ -57,8 +59,14 @@ def retrieve(
     if mdfe and env.mdfe_app_id:
         refs.extend(mdfe.mapping_config(env.mdfe_app_id, env.mdfe_mapping_id))
 
-        if env.target_table:
-            schema = mdfe.target_schema(env.target_table)
+        # Nothing in the ingest path sets env.target_table today - the driver
+        # log doesn't reliably print it. The mapping config just fetched above
+        # does, so fall back to reading it from there.
+        target_table = env.target_table or mdfe.target_table_for(
+            env.mdfe_app_id, env.mdfe_mapping_id
+        )
+        if target_table:
+            schema = mdfe.target_schema(target_table)
             if schema:
                 refs.append(schema)
 
@@ -112,14 +120,9 @@ def _after_critic(state: AgentState, max_retries: int) -> str:
         return "done"
     if state.get("critic_attempts", 0) >= max_retries:
         log.warning(
-            "%s exhausted critic retries — emitting diagnosis without a fix",
+            "%s exhausted critic retries — emitting unverified suggestion",
             state["envelope"].fingerprint,
         )
-        if suggestion:
-            suggestion.diff = ""
-            suggestion.summary = (
-                "No verified fix. " + (suggestion.critic_notes or "Review manually.")
-            )
         return "done"
     return "retry"
 
