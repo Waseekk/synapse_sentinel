@@ -96,13 +96,41 @@ TARGET_SCHEMA = CodeRef(
 )
 
 
+DELTA_SINK_CELL = CodeRef(
+    path="notebooks/dds_al_sink.py",
+    locator="delta_sink",
+    content=(
+        "# activity: delta_sink\n"
+        "# Convention: rows failing a sink-schema check are routed to the\n"
+        "# mapping's existing rejects table (silver.dds_al_rejects), never\n"
+        "# dropped or truncated in place, so ops can requeue them.\n"
+        "def transform_and_write(df, target_table):\n"
+        "    df = df.select(\n"
+        "        col('DDS_AL_NEWFLD').cast('string'),\n"
+        "        col('DDS_AL_OLDFLD').cast('string'),\n"
+        "    )\n"
+        "    (df.write\n"
+        "       .format('delta')\n"
+        "       .mode('append')\n"
+        "       .saveAsTable(target_table))\n"
+    ),
+    source="git_notebook",
+)
+
+
 class _StubRepo:
-    """No ADO Code-Read PAT in this demo — Git-driven lookups return nothing."""
+    """No ADO Code-Read PAT in this demo — Git-driven lookups return nothing,
+    except the one activity the fixture fault actually occurs in. Without a
+    real code_ref here the corpus is only config JSON + schema DDL, so the
+    model has nowhere safe to anchor a fix and the critic rejects everything.
+    """
 
     def pipeline(self, name):
         return None
 
     def activity(self, pipeline_name, activity_name):
+        if activity_name == "delta_sink":
+            return DELTA_SINK_CELL
         return None
 
     def notebook_cells(self, name):
@@ -114,6 +142,9 @@ class _StubMdfe:
 
     def mapping_config(self, app_id, mapping_id=None):
         return [MDFE_CONFIG]
+
+    def target_table_for(self, app_id, mapping_id=None):
+        return "silver.dds_al"
 
     def target_schema(self, table):
         return TARGET_SCHEMA
