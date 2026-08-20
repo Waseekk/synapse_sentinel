@@ -6,6 +6,7 @@ import html
 import json
 import logging
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 
 from apscheduler.schedulers.background import BackgroundScheduler
 from fastapi import BackgroundTasks, FastAPI, HTTPException
@@ -14,6 +15,7 @@ from pydantic import BaseModel
 
 from src.config import get_settings
 from src.core.store import IncidentStore
+from src.ingest.demo_poller import DemoPoller
 from src.ingest.poller import Sentinel
 
 logging.basicConfig(
@@ -25,22 +27,42 @@ log = logging.getLogger("sentinel")
 settings = get_settings()
 store = IncidentStore(settings.postgres_dsn)
 scheduler = BackgroundScheduler()
+started_at = datetime.now(UTC)
+poll_state = {"cycles": 0, "last_run": None, "last_stats": None, "last_error": None}
 
 try:
     sentinel = Sentinel(settings)
 except Exception:
     # Sentinel needs a live Synapse/ADO connection to construct (MSAL does
-    # tenant discovery at __init__). The dashboard only needs Postgres, so a
-    # missing/demo Azure config shouldn't take the whole app down with it.
-    log.warning("Sentinel unavailable — running in dashboard-only mode", exc_info=True)
-    sentinel = None
+    # tenant discovery at __init__). Fall back to a poller over synthetic
+    # faults when an OpenAI key is available, so the scheduler still has
+    # something real to run — otherwise dashboard-only off Postgres alone.
+    log.warning("Sentinel unavailable — no live Synapse/ADO connection", exc_info=True)
+    if settings.openai_api_key:
+        sentinel = DemoPoller(settings)
+        log.warning("running DemoPoller instead — synthetic faults, no real workspace")
+    else:
+        sentinel = None
+        log.warning("no OPENAI_API_KEY either — running in dashboard-only mode")
+
+
+def _run_poll_cycle() -> None:
+    try:
+        poll_state["last_stats"] = sentinel.run_once()
+        poll_state["last_error"] = None
+    except Exception as exc:
+        poll_state["last_error"] = str(exc)
+        raise
+    finally:
+        poll_state["cycles"] += 1
+        poll_state["last_run"] = datetime.now(UTC)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     if sentinel:
         scheduler.add_job(
-            sentinel.run_once,
+            _run_poll_cycle,
             "interval",
             seconds=settings.poll_interval_seconds,
             id="poll",
@@ -70,7 +92,7 @@ def health() -> dict[str, str]:
 def poll_now(background: BackgroundTasks) -> dict[str, str]:
     if not sentinel:
         raise HTTPException(503, "Sentinel not configured — no live Synapse/ADO connection")
-    background.add_task(sentinel.run_once)
+    background.add_task(_run_poll_cycle)
     return {"status": "cycle started"}
 
 
@@ -108,25 +130,99 @@ def feedback(payload: Outcome) -> dict[str, str]:
 
 
 _PAGE_CSS = """
+:root {
+  --good: #0ca30c;      --good-bg: #0f2410;
+  --warning: #fab219;   --warning-bg: #2b2008;
+  --serious: #ec835a;   --serious-bg: #2e1a10;
+  --critical: #d03b3b;  --critical-bg: #2c1212;
+  --accent: #3987e5;
+}
 body { background:#0d1117; color:#c9d1d9; font-family:ui-monospace,Menlo,monospace;
        max-width:1000px; margin:2rem auto; padding:0 1rem; }
-a { color:#58a6ff; }
+a { color:var(--accent); }
 h1,h2,h3 { color:#e6edf3; }
 table { border-collapse:collapse; width:100%; }
 th,td { border-bottom:1px solid #21262d; padding:.5rem .6rem; text-align:left; font-size:.9rem; }
 th { color:#8b949e; font-weight:600; }
 tr:hover { background:#161b22; }
 .badge { padding:.1rem .5rem; border-radius:1rem; font-size:.75rem; }
-.critical,.high { background:#3d1418; color:#f85149; }
-.medium { background:#3d3418; color:#e3b341; }
-.low { background:#132d1c; color:#3fb950; }
-.verified { color:#3fb950; }
-.unverified { color:#f85149; }
+.critical { background:var(--critical-bg); color:var(--critical); }
+.high { background:var(--serious-bg); color:var(--serious); }
+.medium { background:var(--warning-bg); color:var(--warning); }
+.low { background:var(--good-bg); color:var(--good); }
+.verified { color:var(--good); }
+.unverified { color:var(--critical); }
+
+.status-bar { background:#161b22; border:1px solid #30363d; border-radius:8px;
+              padding:.8rem 1.1rem; margin-bottom:1.2rem; font-size:.85rem; color:#8b949e;
+              display:flex; align-items:center; flex-wrap:wrap; gap:.3rem; }
+.status-bar .dot { display:inline-block; width:.65rem; height:.65rem; border-radius:50%;
+                    margin-right:.5rem; flex-shrink:0; }
+.dot.live { background:var(--good); box-shadow:0 0 0 0 rgba(12,163,12,.6); animation:pulse 2s infinite; }
+.dot.off { background:var(--critical); }
+@keyframes pulse {
+  0%   { box-shadow:0 0 0 0 rgba(12,163,12,.55); }
+  70%  { box-shadow:0 0 0 8px rgba(12,163,12,0); }
+  100% { box-shadow:0 0 0 0 rgba(12,163,12,0); }
+}
+.status-bar .spacer { color:#30363d; }
+.poll-btn { margin-left:auto; }
+
+.stat-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr));
+            gap:.75rem; margin-bottom:1.2rem; }
+.stat-tile { background:#161b22; border:1px solid #21262d; border-radius:8px; padding:.8rem 1rem; }
+.stat-tile .label { font-size:.72rem; color:#8b949e; text-transform:uppercase; letter-spacing:.04em; }
+.stat-tile .value { font-size:1.9rem; font-weight:600; color:#e6edf3; line-height:1.3; }
+.stat-tile.accent-critical .value { color:var(--critical); }
+.stat-tile.accent-good .value { color:var(--good); }
+
 pre { background:#161b22; padding:1rem; overflow-x:auto; border-radius:6px; white-space:pre-wrap; }
 button { background:#21262d; color:#c9d1d9; border:1px solid #30363d; border-radius:6px;
-         padding:.4rem .8rem; cursor:pointer; margin-right:.5rem; }
+         padding:.4rem .8rem; cursor:pointer; margin-right:.5rem; font-family:inherit; }
 button:hover { background:#30363d; }
+button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+button.primary:hover { background:#2f74c9; }
 """
+
+
+def _status_bar_html() -> str:
+    uptime = datetime.now(UTC) - started_at
+    hours, rem = divmod(int(uptime.total_seconds()), 3600)
+    minutes = rem // 60
+
+    if isinstance(sentinel, Sentinel):
+        mode = "Live — polling Synapse/ADO"
+    elif isinstance(sentinel, DemoPoller):
+        mode = "Demo poller — synthetic faults, no live workspace"
+    else:
+        mode = "Dashboard-only — no scheduler running"
+
+    job = scheduler.get_job("poll") if sentinel else None
+    next_run = f"{job.next_run_time:%H:%M:%S}" if job and job.next_run_time else "-"
+    last_run = f"{poll_state['last_run']:%H:%M:%S}" if poll_state["last_run"] else "never"
+
+    dot = "live" if sentinel else "off"
+    error = (
+        f" &nbsp;·&nbsp; <span style='color:#f85149'>last cycle failed: {html.escape(poll_state['last_error'])}</span>"
+        if poll_state["last_error"] else ""
+    )
+
+    poll_button = (
+        "<button class='primary poll-btn' onclick=\"pollNow(this)\">Poll now</button>"
+        if sentinel else ""
+    )
+
+    return (
+        "<div class='status-bar'>"
+        f"<span class='dot {dot}'></span><b style='color:#e6edf3'>{html.escape(mode)}</b>"
+        f"<span class='spacer'>·</span>uptime {hours}h {minutes}m"
+        f"<span class='spacer'>·</span>{poll_state['cycles']} cycle(s) run"
+        f"<span class='spacer'>·</span>last poll {last_run}"
+        f"<span class='spacer'>·</span>next poll {next_run}"
+        f"{error}"
+        f"{poll_button}"
+        "</div>"
+    )
 
 
 @app.get("/incidents", response_class=HTMLResponse)
@@ -139,6 +235,20 @@ def incidents_page() -> str:
               FROM incident ORDER BY last_seen DESC
             """
         ).fetchall()
+
+    total = len(rows)
+    critical_high = sum(1 for r in rows if r["severity"] in ("critical", "high"))
+    verified_n = sum(1 for r in rows if r["verified"])
+    needs_review = total - verified_n
+
+    stat_row = (
+        "<div class='stat-row'>"
+        f"<div class='stat-tile'><div class='label'>Incidents on file</div><div class='value'>{total}</div></div>"
+        f"<div class='stat-tile accent-critical'><div class='label'>Critical / high</div><div class='value'>{critical_high}</div></div>"
+        f"<div class='stat-tile accent-good'><div class='label'>Verified fixes</div><div class='value'>{verified_n}</div></div>"
+        f"<div class='stat-tile'><div class='label'>Needs review</div><div class='value'>{needs_review}</div></div>"
+        "</div>"
+    )
 
     body = "".join(
         f"<tr onclick=\"location.href='/incidents/{r['fingerprint']}'\" style='cursor:pointer'>"
@@ -156,11 +266,22 @@ def incidents_page() -> str:
     return (
         f"<html><head><title>Synapse Sentinel</title><style>{_PAGE_CSS}</style></head><body>"
         "<h1>Synapse Sentinel — Incidents</h1>"
-        f"<p>{len(rows)} incident(s) on file.</p>"
+        f"{_status_bar_html()}"
+        f"{stat_row}"
         "<table><tr><th>Pipeline</th><th>Category</th><th>Severity</th>"
         "<th>Suggestion</th><th>Occurrences</th><th>Outcome</th><th>Last seen</th></tr>"
         f"{body or '<tr><td colspan=7>No incidents recorded yet.</td></tr>'}"
-        "</table></body></html>"
+        "</table>"
+        "<script>"
+        "function pollNow(btn) {"
+        "  btn.disabled = true; btn.textContent = 'Polling…';"
+        "  fetch('/poll', {method:'POST'})"
+        "    .then(() => setTimeout(() => location.reload(), 4000))"
+        "    .catch(() => { btn.disabled = false; btn.textContent = 'Poll now'; });"
+        "}"
+        "setTimeout(() => location.reload(), 20000);"
+        "</script>"
+        "</body></html>"
     )
 
 

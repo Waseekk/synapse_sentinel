@@ -53,6 +53,10 @@ class Settings(BaseSettings):
     smtp_app_password: str | None = None
     email_to: str | None = None
 
+    # --- Demo poller fallback (used only when Sentinel() can't reach a real
+    # Azure tenant — see src/ingest/demo_poller.py) ---
+    openai_api_key: str | None = None
+
     # --- Behaviour ---
     max_critic_retries: int = 2
     escalate_after_occurrences: int = 5
