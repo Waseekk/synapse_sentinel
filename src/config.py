@@ -48,6 +48,11 @@ class Settings(BaseSettings):
     # back to the Git-only path.
     mdfe_dsn: str | None = None
 
+    # --- Email notification (optional; unset disables it) ---
+    smtp_user: str | None = None
+    smtp_app_password: str | None = None
+    email_to: str | None = None
+
     # --- Behaviour ---
     max_critic_retries: int = 2
     escalate_after_occurrences: int = 5

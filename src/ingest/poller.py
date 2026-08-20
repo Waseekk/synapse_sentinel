@@ -9,6 +9,7 @@ from src.agent import graph as agent_graph
 from src.config import Settings
 from src.core.store import IncidentStore
 from src.emit.ado_boards import BoardsWriter
+from src.emit.email import EmailWriter
 from src.ingest.synapse_client import SynapseClient
 from src.models import Category, Diagnosis, ErrorEnvelope, Severity, Suggestion
 from src.retrieval.ado_repo import RepoReader
@@ -24,6 +25,7 @@ class Sentinel:
         self.synapse = SynapseClient(settings)
         self.repo = RepoReader(settings)
         self.boards = BoardsWriter(settings)
+        self.email = EmailWriter(settings)
         # Config-driven retrieval (MDFE) only turns on when a metadata DSN is
         # configured; on a fully code-driven workspace retrieve() falls back to
         # the Git-only path.
@@ -68,6 +70,7 @@ class Sentinel:
         self.store.save_analysis(env.fingerprint, diagnosis, suggestion)
         work_item_id = self.boards.create_bug(env, diagnosis, suggestion, occurrences=1)
         self.store.link_work_item(env.fingerprint, work_item_id)
+        self.email.send_suggestion(env, diagnosis, suggestion, occurrences=1)
 
     # ---------------- known fault ----------------
 
