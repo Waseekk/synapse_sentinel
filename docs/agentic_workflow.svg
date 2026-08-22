@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 940" width="1600" height="940" role="img" aria-label="Synapse Sentinel: data engineering and agentic AI workflow">
+  <title>Synapse Sentinel — data engineering + agentic AI workflow</title>
+
+  <defs>
+    <style>
+      .bg      { fill: #F6F7F9; }
+      .card    { fill: #FFFFFF; stroke: #D8DEE6; stroke-width: 1.25; }
+      .card-em { fill: #FFFFFF; stroke: #46688A; stroke-width: 2; }
+      .card-crit { fill: #FFFFFF; stroke: #C87A24; stroke-width: 2; }
+      .lane-data     { fill: #EAF0F8; }
+      .lane-agent    { fill: #F1EAFB; }
+      .lane-emit     { fill: #E7F5EC; }
+      .lane-feedback { fill: #FBF1E2; }
+      .title   { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-weight: 700; fill: #0E1A2B; }
+      .sub     { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-weight: 400; fill: #6B7A8C; }
+      .band    { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-weight: 700; fill: #46607E;
+                 font-size: 12px; letter-spacing: 1.4px; }
+      .h       { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-weight: 600; font-size: 15px; fill: #0E1A2B; }
+      .d       { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; font-size: 10.5px; fill: #7A879A; }
+      .dn      { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 11px; fill: #7A879A; }
+      .flow    { stroke: #46688A; stroke-width: 1.6; fill: none; }
+      .flowg   { stroke: #2C7A5B; stroke-width: 1.6; fill: none; }
+      .loop    { stroke: #C87A24; stroke-width: 1.4; fill: none; stroke-dasharray: 4 3; }
+      .skip    { stroke: #8B98A8; stroke-width: 1.5; fill: none; stroke-dasharray: 6 4; opacity: 0.8; }
+    </style>
+
+    <marker id="a-steel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#46688A"/>
+    </marker>
+    <marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2C7A5B"/>
+    </marker>
+    <marker id="a-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#C87A24"/>
+    </marker>
+    <marker id="a-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8B98A8"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1600" height="940"/>
+
+  <!-- header -->
+  <text class="title" x="48" y="52" font-size="26">Synapse Sentinel — data engineering + agentic AI workflow</text>
+  <text class="sub" x="48" y="76" font-size="13.5">How a Synapse failure becomes a diagnosed, cited, human-reviewed suggestion — and how the loop gets cheaper and smarter with every review.</text>
+  <line x1="48" y1="96" x2="1552" y2="96" stroke="#D8DEE6" stroke-width="1"/>
+
+  <!-- ============ LANE 1: DATA ENGINEERING ============ -->
+  <rect class="lane-data" x="24" y="108" width="1552" height="190" rx="14"/>
+  <text class="band" x="48" y="132">DATA ENGINEERING — INGEST, REDACT, FINGERPRINT, DEDUP</text>
+
+  <g>
+    <rect class="card" x="48" y="148" width="320" height="126" rx="6"/>
+    <text class="h" x="66" y="178">Ingest</text>
+    <text class="d" x="66" y="200">SynapseClient.collect()</text>
+    <text class="dn" x="66" y="218">queryPipelineRuns → activityruns →</text>
+    <text class="dn" x="66" y="234">Spark trace, every 180s</text>
+    <text class="dn" x="66" y="252" fill="#C87A24">Demo mode now: DemoPoller replays</text>
+    <text class="dn" x="66" y="266" fill="#C87A24">2 synthetic fixtures instead</text>
+  </g>
+
+  <g>
+    <rect class="card" x="408" y="148" width="320" height="126" rx="6"/>
+    <text class="h" x="426" y="178">Redact</text>
+    <text class="d" x="426" y="200">core/redact.py</text>
+    <text class="dn" x="426" y="218">Strips policy numbers and row values</text>
+    <text class="dn" x="426" y="234">Synapse echoes into error messages</text>
+    <text class="dn" x="426" y="252">before anything is stored or sent</text>
+    <text class="dn" x="426" y="266">to a model, in-tenant Azure OpenAI</text>
+  </g>
+
+  <g>
+    <rect class="card" x="768" y="148" width="320" height="126" rx="6"/>
+    <text class="h" x="786" y="178">Fingerprint</text>
+    <text class="d" x="786" y="200">core/fingerprint.py</text>
+    <text class="dn" x="786" y="218">Normalizes GUIDs, timestamps, row</text>
+    <text class="dn" x="786" y="234">numbers, literals, partition paths</text>
+    <text class="dn" x="786" y="252">→ one stable hash per distinct fault,</text>
+    <text class="dn" x="786" y="266">not per occurrence</text>
+  </g>
+
+  <g>
+    <rect class="card-em" x="1128" y="148" width="320" height="126" rx="6"/>
+    <text class="h" x="1146" y="178">Dedup gate</text>
+    <text class="d" x="1146" y="200">store.py :: record_occurrence()</text>
+    <text class="dn" x="1146" y="218" fill="#8B98A8">KNOWN → bump counter, skip the</text>
+    <text class="dn" x="1146" y="234" fill="#8B98A8">agent below entirely</text>
+    <text class="dn" x="1146" y="254" fill="#2C7A5B">NEW → the only path that ever</text>
+    <text class="dn" x="1146" y="268" fill="#2C7A5B">reaches an LLM call</text>
+  </g>
+
+  <path class="flowg" d="M 368,211 L 408,211" marker-end="url(#a-green)"/>
+  <path class="flowg" d="M 728,211 L 768,211" marker-end="url(#a-green)"/>
+  <path class="flowg" d="M 1088,211 L 1128,211" marker-end="url(#a-green)"/>
+
+  <!-- new fault drops into the agent lane -->
+  <path class="flowg" d="M 1288,274 L 1288,300 L 183,300 L 183,360" marker-end="url(#a-green)"/>
+  <text class="dn" x="1030" y="292" fill="#2C7A5B">new fault →</text>
+
+  <!-- known fault skips the agent lane entirely -->
+  <path class="skip" d="M 1448,211 L 1566,211 L 1566,582 L 208,582 L 208,590" marker-end="url(#a-grey)"/>
+  <path class="skip" d="M 1566,586 L 568,586 L 568,590" marker-end="url(#a-grey)"/>
+  <text class="dn" x="850" y="580" fill="#8B98A8">known fault: occurrence bump + ADO comment only — no LLM call, no email</text>
+
+  <!-- ============ LANE 2: AGENTIC AI ============ -->
+  <rect class="lane-agent" x="24" y="318" width="1552" height="212" rx="14"/>
+  <text class="band" x="48" y="342">AGENTIC AI — LANGGRAPH REASONING (retrieve → classify → diagnose → suggest → verify)</text>
+
+  <g>
+    <rect class="card" x="48" y="360" width="270" height="130" rx="6"/>
+    <text class="h" x="66" y="390">1 · Retrieve</text>
+    <text class="dn" x="66" y="412">Exact artifact by name — Git notebook</text>
+    <text class="dn" x="66" y="428">or MDFE config+schema — Qdrant only</text>
+    <text class="dn" x="66" y="444">for surrounding context, plus</text>
+    <text class="dn" x="66" y="460" fill="#2C7A5B">past accepted fixes on this pipeline</text>
+  </g>
+
+  <g>
+    <rect class="card" x="352" y="360" width="270" height="130" rx="6"/>
+    <text class="h" x="370" y="390">2 · Classify</text>
+    <text class="dn" x="370" y="412">data quality · config · capacity ·</text>
+    <text class="dn" x="370" y="428">code defect · transient infra</text>
+  </g>
+
+  <g>
+    <rect class="card" x="656" y="360" width="270" height="130" rx="6"/>
+    <text class="h" x="674" y="390">3 · Diagnose</text>
+    <text class="dn" x="674" y="412">Root cause, cited to file path and</text>
+    <text class="dn" x="674" y="428">notebook cell</text>
+    <text class="dn" x="674" y="446">Severity floor from the preceding-</text>
+    <text class="dn" x="674" y="462">event window (log_context.py) — a</text>
+    <text class="dn" x="674" y="478">model can raise it, never lower it</text>
+  </g>
+
+  <g>
+    <rect class="card" x="960" y="360" width="270" height="130" rx="6"/>
+    <text class="h" x="978" y="390">4 · Suggest</text>
+    <text class="dn" x="978" y="412">Unified diff as text, never applied,</text>
+    <text class="dn" x="978" y="428">plus the expected improvement</text>
+  </g>
+
+  <g>
+    <rect class="card-crit" x="1264" y="360" width="288" height="130" rx="6"/>
+    <text class="h" x="1282" y="390">5 · Critic</text>
+    <text class="dn" x="1282" y="412">Every identifier claimed must appear</text>
+    <text class="dn" x="1282" y="428">literally in retrieved code, checked</text>
+    <text class="dn" x="1282" y="444">before any adversarial model pass</text>
+    <text class="dn" x="1282" y="462" fill="#C87A24">2 rejections → filed with diagnosis</text>
+    <text class="dn" x="1282" y="476" fill="#C87A24">and evidence, but no suggestion</text>
+  </g>
+
+  <path class="flow" d="M 318,425 L 352,425" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 622,425 L 656,425" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 926,425 L 960,425" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 1230,425 L 1264,425" marker-end="url(#a-steel)"/>
+
+  <!-- critic reject loop -->
+  <path class="loop" d="M 1408,490 L 1408,508 L 791,508 L 791,490" marker-end="url(#a-amber)"/>
+  <text class="dn" x="920" y="504" fill="#C87A24">rejected → back to Diagnose, max 2 attempts</text>
+
+  <!-- ============ LANE 3: EMIT ============ -->
+  <rect class="lane-emit" x="24" y="548" width="1552" height="150" rx="14"/>
+  <text class="band" x="48" y="572">EMIT — WHAT ACTUALLY GETS WRITTEN</text>
+
+  <g>
+    <rect class="card" x="48" y="590" width="320" height="104" rx="6" stroke-dasharray="3 3"/>
+    <text class="h" x="66" y="616">ADO Boards</text>
+    <text class="dn" x="66" y="634">$Bug via JSON Patch, WIQL dedup on</text>
+    <text class="dn" x="66" y="648">the fingerprint tag before every create</text>
+    <text class="dn" x="66" y="668" fill="#C87A24">Demo mode now: skipped —</text>
+    <text class="dn" x="66" y="682" fill="#C87A24">DemoPoller never calls create_bug()</text>
+  </g>
+
+  <g>
+    <rect class="card" x="408" y="590" width="320" height="90" rx="6"/>
+    <text class="h" x="426" y="618">Incident store (Postgres)</text>
+    <text class="dn" x="426" y="638">fingerprint, occurrences, diagnosis,</text>
+    <text class="dn" x="426" y="654">suggestion, verified flag, outcome</text>
+  </g>
+
+  <g>
+    <rect class="card" x="768" y="590" width="320" height="90" rx="6"/>
+    <text class="h" x="786" y="618">Email</text>
+    <text class="dn" x="786" y="638">EmailWriter.send_suggestion() — only</text>
+    <text class="dn" x="786" y="654">on the first occurrence of a fingerprint</text>
+  </g>
+
+  <g>
+    <rect class="card" x="1128" y="590" width="424" height="90" rx="6" stroke-dasharray="3 3"/>
+    <text class="h" x="1146" y="618">Right now</text>
+    <text class="dn" x="1146" y="638">No live Azure tenant configured, so Ingest is</text>
+    <text class="dn" x="1146" y="654">DemoPoller replaying 2 fixtures. Fill AZURE_* +</text>
+    <text class="dn" x="1146" y="670">a real workspace in .env to point this at production.</text>
+  </g>
+
+  <path class="flow" d="M 1500,490 L 1500,540 L 208,540 L 208,590" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 1500,536 L 568,536 L 568,590" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 1500,532 L 928,532 L 928,590" marker-end="url(#a-steel)"/>
+
+  <!-- ============ LANE 4: HUMAN FEEDBACK LOOP ============ -->
+  <rect class="lane-feedback" x="24" y="718" width="1552" height="170" rx="14"/>
+  <text class="band" x="48" y="742">HUMAN FEEDBACK LOOP — THE ONLY PATH CODE EVER CHANGES</text>
+
+  <g>
+    <rect class="card-em" x="48" y="760" width="560" height="104" rx="6"/>
+    <text class="h" x="66" y="790">Engineer reviews the diff on /incidents</text>
+    <text class="dn" x="66" y="812">POST /feedback records a verdict against the fingerprint:</text>
+    <text class="dn" x="66" y="830">accepted · rejected · modified</text>
+    <text class="dn" x="66" y="850" fill="#2C7A5B">This is the only place a human decides — the agent never commits.</text>
+  </g>
+
+  <g>
+    <rect class="card" x="648" y="760" width="440" height="104" rx="6"/>
+    <text class="h" x="666" y="790">Why it matters</text>
+    <text class="dn" x="666" y="812">Acceptance rate is the metric that says whether</text>
+    <text class="dn" x="666" y="828">engineers actually trust the output — not volume,</text>
+    <text class="dn" x="666" y="844">not MTTR. v_agent_quality is the binding view.</text>
+  </g>
+
+  <path class="flowg" d="M 328,760 L 328,700 L 10,700 L 10,420 L 48,420" marker-end="url(#a-green)"/>
+  <text class="dn" x="90" y="696" fill="#2C7A5B">accepted fixes feed back into Retrieve —</text>
+  <text class="dn" x="90" y="710" fill="#2C7A5B">the corpus that makes future diagnoses better</text>
+
+  <line x1="48" y1="908" x2="1552" y2="908" stroke="#D8DEE6" stroke-width="1"/>
+  <text class="d" x="48" y="928">Data Insightopia · MetLife Bangladesh — AI incident triage for Azure Synapse</text>
+  <text class="d" x="1552" y="928" text-anchor="end">data engineering + agentic AI view — see architecture.svg for the security view</text>
+</svg>

@@ -25,6 +25,7 @@ from src.agent import graph as agent_graph
 from src.agent.nodes import Reasoner
 from src.config import Settings
 from src.core.store import IncidentStore
+from src.emit.ado_boards import BoardsWriter
 from src.emit.email import EmailWriter
 from src.ingest.demo_fixtures import DemoMdfe, DemoRepo, build_rollup_fault, build_varchar_fault
 from src.models import Category, Diagnosis, ErrorEnvelope, Severity, Suggestion
@@ -48,6 +49,7 @@ class DemoPoller:
         self.s = settings
         self.store = IncidentStore(settings.postgres_dsn)
         self.email = EmailWriter(settings)
+        self.boards = BoardsWriter(settings) if settings.ado_boards_pat != "demo" else None
         self.repo = DemoRepo()
         self.mdfe = DemoMdfe()
         reasoner = _OpenAIReasoner(settings)
@@ -81,7 +83,13 @@ class DemoPoller:
 
         self.store.save_analysis(env.fingerprint, diagnosis, suggestion)
         self.email.send_suggestion(env, diagnosis, suggestion, occurrences=1)
-        log.info(
-            "no ADO org configured — ticket filing skipped for %s",
-            env.fingerprint,
-        )
+
+        if self.boards:
+            work_item_id = self.boards.create_bug(env, diagnosis, suggestion, occurrences=1)
+            self.store.link_work_item(env.fingerprint, work_item_id)
+            log.info("filed real ADO work item %s for %s", work_item_id, env.fingerprint)
+        else:
+            log.info(
+                "no ADO org configured — ticket filing skipped for %s",
+                env.fingerprint,
+            )

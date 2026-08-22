@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 
 from apscheduler.schedulers.background import BackgroundScheduler
 from fastapi import BackgroundTasks, FastAPI, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel
 
 from src.config import get_settings
@@ -81,6 +81,11 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+
+@app.get("/", include_in_schema=False)
+def root() -> RedirectResponse:
+    return RedirectResponse(url="/incidents")
 
 
 @app.get("/health")
@@ -182,6 +187,9 @@ button { background:#21262d; color:#c9d1d9; border:1px solid #30363d; border-rad
 button:hover { background:#30363d; }
 button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
 button.primary:hover { background:#2f74c9; }
+button.fb { padding:.25rem .55rem; font-size:.78rem; margin-right:.3rem; }
+button:disabled { opacity:.5; cursor:default; }
+td.fb-cell { white-space:nowrap; }
 """
 
 
@@ -231,7 +239,7 @@ def incidents_page() -> str:
         rows = conn.execute(
             """
             SELECT fingerprint, pipeline_name, category, severity, verified,
-                   occurrences, outcome, last_seen
+                   occurrences, outcome, last_seen, work_item_id
               FROM incident ORDER BY last_seen DESC
             """
         ).fetchall()
@@ -250,16 +258,29 @@ def incidents_page() -> str:
         "</div>"
     )
 
+    def _ticket_cell(work_item_id: int | None) -> str:
+        if not work_item_id:
+            return "<td>-</td>"
+        url = f"{settings.ado_base}/_workitems/edit/{work_item_id}"
+        return f'<td><a href="{url}" target="_blank" onclick="event.stopPropagation()">#{work_item_id}</a></td>'
+
     body = "".join(
-        f"<tr onclick=\"location.href='/incidents/{r['fingerprint']}'\" style='cursor:pointer'>"
-        f"<td>{html.escape(r['pipeline_name'])}</td>"
+        f"<tr>"
+        f"<td onclick=\"location.href='/incidents/{r['fingerprint']}'\" style='cursor:pointer'>"
+        f"{html.escape(r['pipeline_name'])} <span style='color:#3987e5'>&rarr;</span></td>"
         f"<td>{html.escape(r['category'] or '-')}</td>"
         f"<td><span class='badge {r['severity'] or ''}'>{html.escape(r['severity'] or '-')}</span></td>"
         f"<td class=\"{'verified' if r['verified'] else 'unverified'}\">"
         f"{'verified' if r['verified'] else 'unverified'}</td>"
         f"<td>{r['occurrences']}</td>"
-        f"<td>{html.escape(r['outcome'] or 'pending')}</td>"
+        f"<td class='outcome-cell' data-fp=\"{r['fingerprint']}\">{html.escape(r['outcome'] or 'pending')}</td>"
         f"<td>{r['last_seen']:%Y-%m-%d %H:%M}</td>"
+        f"{_ticket_cell(r['work_item_id'])}"
+        f"<td class='fb-cell'>"
+        f"<button class='fb' onclick=\"vote('{r['fingerprint']}','accepted',this)\">Accept</button>"
+        f"<button class='fb' onclick=\"vote('{r['fingerprint']}','rejected',this)\">Reject</button>"
+        f"<button class='fb' onclick=\"vote('{r['fingerprint']}','modified',this)\">Modified</button>"
+        f"</td>"
         "</tr>"
         for r in rows
     )
@@ -269,8 +290,8 @@ def incidents_page() -> str:
         f"{_status_bar_html()}"
         f"{stat_row}"
         "<table><tr><th>Pipeline</th><th>Category</th><th>Severity</th>"
-        "<th>Suggestion</th><th>Occurrences</th><th>Outcome</th><th>Last seen</th></tr>"
-        f"{body or '<tr><td colspan=7>No incidents recorded yet.</td></tr>'}"
+        "<th>Suggestion</th><th>Occurrences</th><th>Outcome</th><th>Last seen</th><th>Ticket</th><th>Feedback</th></tr>"
+        f"{body or '<tr><td colspan=9>No incidents recorded yet.</td></tr>'}"
         "</table>"
         "<script>"
         "function pollNow(btn) {"
@@ -278,6 +299,25 @@ def incidents_page() -> str:
         "  fetch('/poll', {method:'POST'})"
         "    .then(() => setTimeout(() => location.reload(), 4000))"
         "    .catch(() => { btn.disabled = false; btn.textContent = 'Poll now'; });"
+        "}"
+        "function vote(fp, outcome, btn) {"
+        "  const row = btn.closest('tr');"
+        "  row.querySelectorAll('.fb').forEach(b => b.disabled = true);"
+        "  fetch('/feedback', {method:'POST', headers:{'Content-Type':'application/json'},"
+        "    body: JSON.stringify({fingerprint: fp, outcome: outcome})})"
+        "    .then(r => { if (!r.ok) throw new Error('request failed'); return r.json(); })"
+        "    .then(() => {"
+        "      const cell = row.querySelector('.outcome-cell');"
+        "      cell.textContent = outcome;"
+        "      row.style.transition = 'background 0.3s';"
+        "      row.style.background = '#0f2410';"
+        "      setTimeout(() => { row.style.background = ''; row.querySelectorAll('.fb').forEach(b => b.disabled = false); }, 1200);"
+        "    })"
+        "    .catch(() => {"
+        "      row.style.background = '#2c1212';"
+        "      row.querySelectorAll('.fb').forEach(b => b.disabled = false);"
+        "      alert('Could not record feedback — see console/logs.');"
+        "    });"
         "}"
         "setTimeout(() => location.reload(), 20000);"
         "</script>"
@@ -310,9 +350,10 @@ def incident_detail(fingerprint: str) -> str:
 <h1>{esc(row['pipeline_name'])}</h1>
 <p><b>Fingerprint:</b> <code>{esc(fingerprint)}</code><br>
 <b>Category:</b> {esc(row['category'] or '-')} &nbsp; <b>Severity:</b> {esc(row['severity'] or '-')}<br>
-<b>Occurrences:</b> {row['occurrences']} &nbsp; <b>Outcome:</b> {esc(row['outcome'] or 'pending')}<br>
+<b>Occurrences:</b> {row['occurrences']} &nbsp; <b>Outcome:</b> <span id="outcome-value">{esc(row['outcome'] or 'pending')}</span><br>
 <b>First seen:</b> {row['first_seen']:%Y-%m-%d %H:%M} &nbsp;
-<b>Last seen:</b> {row['last_seen']:%Y-%m-%d %H:%M}</p>
+<b>Last seen:</b> {row['last_seen']:%Y-%m-%d %H:%M}<br>
+{f'<b>ADO ticket:</b> <a href="{settings.ado_base}/_workitems/edit/{row["work_item_id"]}" target="_blank">#{row["work_item_id"]}</a>' if row['work_item_id'] else '<b>ADO ticket:</b> none filed yet'}</p>
 
 <h3>Error</h3>
 <pre>{esc(row['sample_message'])}</pre>
@@ -323,14 +364,29 @@ def incident_detail(fingerprint: str) -> str:
 {diff_html}
 
 <h3>Feedback</h3>
-<button onclick="send('accepted')">Accept</button>
-<button onclick="send('rejected')">Reject</button>
-<button onclick="send('modified')">Modified</button>
+<button onclick="send('accepted', this)">Accept</button>
+<button onclick="send('rejected', this)">Reject</button>
+<button onclick="send('modified', this)">Modified</button>
+<span id="fb-status" style="margin-left:.6rem"></span>
 <script>
-function send(outcome) {{
+function send(outcome, btn) {{
+  document.querySelectorAll('button').forEach(b => b.disabled = true);
+  const status = document.getElementById('fb-status');
+  status.textContent = 'recording…';
   fetch('/feedback', {{method:'POST', headers:{{'Content-Type':'application/json'}},
     body: JSON.stringify({{fingerprint: {json.dumps(fingerprint)}, outcome: outcome}})}})
-    .then(() => location.reload());
+    .then(r => {{ if (!r.ok) throw new Error('request failed'); return r.json(); }})
+    .then(() => {{
+      status.style.color = 'var(--good)';
+      status.textContent = '✓ recorded: ' + outcome;
+      document.getElementById('outcome-value').textContent = outcome;
+      document.querySelectorAll('button').forEach(b => b.disabled = false);
+    }})
+    .catch(() => {{
+      status.style.color = 'var(--critical)';
+      status.textContent = '✗ failed to record — check logs';
+      document.querySelectorAll('button').forEach(b => b.disabled = false);
+    }});
 }}
 </script>
 </body></html>"""
