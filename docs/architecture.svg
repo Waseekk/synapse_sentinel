@@ -146,8 +146,9 @@
   <g>
     <rect class="card-em" x="640" y="524" width="272" height="80" rx="6" stroke="#C87A24"/>
     <text class="h" x="658" y="550">5 · Critic</text>
-    <text class="dn" x="658" y="570">Rejects any column, parameter or</text>
-    <text class="dn" x="658" y="585">linked service absent from the corpus</text>
+    <text class="dn" x="658" y="568">Rejects any column, parameter or</text>
+    <text class="dn" x="658" y="582">linked service absent from the corpus</text>
+    <text class="dn" x="658" y="596" fill="#2C7A5B">Model pass: independent model</text>
   </g>
   <text class="dn" x="640" y="632" fill="#C87A24">Failed check returns to Diagnose — two attempts, then</text>
   <text class="dn" x="640" y="648" fill="#C87A24">the ticket is raised with evidence but no proposed fix.</text>

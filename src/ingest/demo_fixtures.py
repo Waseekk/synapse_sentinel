@@ -159,8 +159,19 @@ class DemoMdfe:
 
 
 def _build(settings: Settings, run: dict, activity: dict, log_text: str, when: datetime) -> ErrorEnvelope:
-    run = {**run, "runEnd": when.isoformat().replace("+00:00", "Z")}
-    activity = {**activity, "activityRunEnd": when.isoformat().replace("+00:00", "Z")}
+    # A real Synapse tenant hands back a fresh runId/activityRunId on every
+    # poll; these fixtures don't, so without suffixing them per call every
+    # cycle after the first collides on the occurrence table's (run_id,
+    # activity_run_id) uniqueness check and gets silently dropped — the
+    # fingerprint's occurrence counter still climbs, but the per-run audit
+    # trail in the `occurrence` table stops at 1 row.
+    stamp = when.strftime("%Y%m%dT%H%M%S%f")
+    run = {**run, "runId": f"{run['runId']}-{stamp}", "runEnd": when.isoformat().replace("+00:00", "Z")}
+    activity = {
+        **activity,
+        "activityRunId": f"{activity['activityRunId']}-{stamp}",
+        "activityRunEnd": when.isoformat().replace("+00:00", "Z"),
+    }
     with patch("src.ingest.synapse_client.msal.ConfidentialClientApplication"):
         client = SynapseClient(settings)
     with patch.object(SynapseClient, "failed_pipeline_runs", return_value=[run]), \

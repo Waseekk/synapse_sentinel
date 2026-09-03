@@ -60,7 +60,7 @@ def _run_poll_cycle() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    if sentinel:
+    if sentinel and not settings.disable_scheduler:
         scheduler.add_job(
             _run_poll_cycle,
             "interval",
@@ -97,6 +97,8 @@ def health() -> dict[str, str]:
 def poll_now(background: BackgroundTasks) -> dict[str, str]:
     if not sentinel:
         raise HTTPException(503, "Sentinel not configured — no live Synapse/ADO connection")
+    if settings.disable_scheduler:
+        raise HTTPException(503, "Polling is paused (DISABLE_SCHEDULER=true)")
     background.add_task(_run_poll_cycle)
     return {"status": "cycle started"}
 
@@ -198,7 +200,9 @@ def _status_bar_html() -> str:
     hours, rem = divmod(int(uptime.total_seconds()), 3600)
     minutes = rem // 60
 
-    if isinstance(sentinel, Sentinel):
+    if settings.disable_scheduler:
+        mode = "Frozen — automatic polling paused"
+    elif isinstance(sentinel, Sentinel):
         mode = "Live — polling Synapse/ADO"
     elif isinstance(sentinel, DemoPoller):
         mode = "Demo poller — synthetic faults, no live workspace"
@@ -209,7 +213,7 @@ def _status_bar_html() -> str:
     next_run = f"{job.next_run_time:%H:%M:%S}" if job and job.next_run_time else "-"
     last_run = f"{poll_state['last_run']:%H:%M:%S}" if poll_state["last_run"] else "never"
 
-    dot = "live" if sentinel else "off"
+    dot = "live" if sentinel and not settings.disable_scheduler else "off"
     error = (
         f" &nbsp;·&nbsp; <span style='color:#f85149'>last cycle failed: {html.escape(poll_state['last_error'])}</span>"
         if poll_state["last_error"] else ""
@@ -217,7 +221,7 @@ def _status_bar_html() -> str:
 
     poll_button = (
         "<button class='primary poll-btn' onclick=\"pollNow(this)\">Poll now</button>"
-        if sentinel else ""
+        if sentinel and not settings.disable_scheduler else ""
     )
 
     return (
@@ -272,7 +276,6 @@ def incidents_page() -> str:
         f"<td><span class='badge {r['severity'] or ''}'>{html.escape(r['severity'] or '-')}</span></td>"
         f"<td class=\"{'verified' if r['verified'] else 'unverified'}\">"
         f"{'verified' if r['verified'] else 'unverified'}</td>"
-        f"<td>{r['occurrences']}</td>"
         f"<td class='outcome-cell' data-fp=\"{r['fingerprint']}\">{html.escape(r['outcome'] or 'pending')}</td>"
         f"<td>{r['last_seen']:%Y-%m-%d %H:%M}</td>"
         f"{_ticket_cell(r['work_item_id'])}"
@@ -290,7 +293,7 @@ def incidents_page() -> str:
         f"{_status_bar_html()}"
         f"{stat_row}"
         "<table><tr><th>Pipeline</th><th>Category</th><th>Severity</th>"
-        "<th>Suggestion</th><th>Occurrences</th><th>Outcome</th><th>Last seen</th><th>Ticket</th><th>Feedback</th></tr>"
+        "<th>Suggestion</th><th>Outcome</th><th>Last seen</th><th>Ticket</th><th>Feedback</th></tr>"
         f"{body or '<tr><td colspan=9>No incidents recorded yet.</td></tr>'}"
         "</table>"
         "<script>"
@@ -350,7 +353,7 @@ def incident_detail(fingerprint: str) -> str:
 <h1>{esc(row['pipeline_name'])}</h1>
 <p><b>Fingerprint:</b> <code>{esc(fingerprint)}</code><br>
 <b>Category:</b> {esc(row['category'] or '-')} &nbsp; <b>Severity:</b> {esc(row['severity'] or '-')}<br>
-<b>Occurrences:</b> {row['occurrences']} &nbsp; <b>Outcome:</b> <span id="outcome-value">{esc(row['outcome'] or 'pending')}</span><br>
+<b>Outcome:</b> <span id="outcome-value">{esc(row['outcome'] or 'pending')}</span><br>
 <b>First seen:</b> {row['first_seen']:%Y-%m-%d %H:%M} &nbsp;
 <b>Last seen:</b> {row['last_seen']:%Y-%m-%d %H:%M}<br>
 {f'<b>ADO ticket:</b> <a href="{settings.ado_base}/_workitems/edit/{row["work_item_id"]}" target="_blank">#{row["work_item_id"]}</a>' if row['work_item_id'] else '<b>ADO ticket:</b> none filed yet'}</p>

@@ -60,6 +60,7 @@ class Settings(BaseSettings):
     # --- Behaviour ---
     max_critic_retries: int = 2
     escalate_after_occurrences: int = 5
+    disable_scheduler: bool = False  # dashboard-only: no automatic poll cycle
 
     @property
     def synapse_host(self) -> str:

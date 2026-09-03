@@ -6,6 +6,7 @@ httpx==0.28.1
 msal==1.31.1
 psycopg[binary]==3.2.3
 openai==1.59.2
+anthropic==0.40.0
 langgraph==0.2.60
 qdrant-client==1.12.1
 apscheduler==3.11.0

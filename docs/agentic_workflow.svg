@@ -144,7 +144,7 @@
     <text class="h" x="1282" y="390">5 · Critic</text>
     <text class="dn" x="1282" y="412">Every identifier claimed must appear</text>
     <text class="dn" x="1282" y="428">literally in retrieved code, checked</text>
-    <text class="dn" x="1282" y="444">before any adversarial model pass</text>
+    <text class="dn" x="1282" y="444">before an independent adversarial pass</text>
     <text class="dn" x="1282" y="462" fill="#C87A24">2 rejections → filed with diagnosis</text>
     <text class="dn" x="1282" y="476" fill="#C87A24">and evidence, but no suggestion</text>
   </g>

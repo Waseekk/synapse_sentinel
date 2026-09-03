@@ -133,15 +133,19 @@ def build(
     store: IncidentStore,
     mdfe: MdfeMetadataReader | None = None,
     reasoner: Reasoner | None = None,
+    critic_reasoner: Reasoner | None = None,
 ):
+    """critic_reasoner defaults to reasoner — one model end to end, unless a
+    second, independent reasoner is supplied for the verification step."""
     reasoner = reasoner or Reasoner(settings)
+    critic_reasoner = critic_reasoner or reasoner
 
     graph = StateGraph(AgentState)
     graph.add_node("retrieve", partial(retrieve, repo=repo, store=store, mdfe=mdfe))
     graph.add_node("classify", partial(classify, reasoner=reasoner))
     graph.add_node("diagnose", partial(diagnose, reasoner=reasoner))
     graph.add_node("suggest", partial(suggest, reasoner=reasoner))
-    graph.add_node("critic", partial(critic, reasoner=reasoner))
+    graph.add_node("critic", partial(critic, reasoner=critic_reasoner))
 
     graph.set_entry_point("retrieve")
     graph.add_edge("retrieve", "classify")

@@ -201,9 +201,23 @@ to solve it):
   explicitly what it may not invent (no identifiers outside the supplied
   code, no speculation about unseen code, no silently discarding data).
 - **`nodes.py`** — implements each graph node against a shared `AgentState`
-  TypedDict, plus `Reasoner` (the Azure OpenAI client wrapper used by every
-  node). Notable behavior:
-  - `classify` lets the log-context severity floor override the model's
+  TypedDict, plus `Reasoner` (the Azure OpenAI client wrapper; every node
+  takes a `Reasoner` instance as a parameter rather than importing one
+  directly, which is what makes it possible to hand `critic` a different
+  instance than the rest — see `graph.py`). Notable behavior:
+  - `classify` sorts every fault into one of five categories: `data_quality`,
+    `config`, `capacity`, `code_defect`, `transient_infra`. The first four are
+    **persistent** — the cause doesn't change between one attempt and the
+    next, so every retry (the activity's own built-in retry policy, or the
+    next scheduled trigger run entirely) fails identically, and the
+    fingerprint recurs until someone actually fixes the pipeline/notebook/
+    schema. `transient_infra` is the deliberate exception — a network blip, a
+    momentary Spark-pool capacity shortage, a throttling hit — conditions
+    that may simply be gone by the next attempt, which is why Synapse has
+    activity-level retry in the first place. This category exists so a fault
+    that shows up once and never repeats isn't escalated the same way a
+    genuinely recurring one is.
+  - `classify` also lets the log-context severity floor override the model's
     severity if the model rated it lower.
   - `critic` verifies in two layers: a **deterministic** check first (every
     identifier the suggestion claims to use must appear literally in the
@@ -217,7 +231,12 @@ to solve it):
   at which point the graph ends and emits whatever suggestion it has —
   labeled unverified. `retrieve()` here is also where the two retrieval
   paths (Git vs. MDFE) are combined and where the empty-corpus warning is
-  logged.
+  logged. `build()` also takes an optional `critic_reasoner`, separate from
+  the main `reasoner` — it defaults to the same reasoner (one model end to
+  end, current production behaviour) but lets the adversarial model pass run
+  on a genuinely different model/vendor than the one that produced the
+  suggestion, so a systematic blind spot in one provider's model can't
+  rubber-stamp its own mistake. See `demo_anthropic_critic.py`.
 
 ### `src/emit/` — the one outbound write, and notification
 
@@ -261,6 +280,10 @@ Docker stack — each docstring explains its exact scope, summarized here:
   because it has an unambiguous one-line fix and so demonstrates the
   critic's *verified* path end-to-end (the varchar-overflow scenario never
   gets a diff, by design, since every fix there is a data-loss tradeoff).
+- **`demo_anthropic_critic.py`** — same MDFE incident again, but the
+  suggester (OpenAI) and critic (Anthropic Claude) are two different
+  providers instead of one model grading its own output — demonstrates
+  `graph.py`'s `critic_reasoner` param.
 - **`src/ingest/demo_fixtures.py`** vs. the demo scripts above: the fixtures
   module is duplicated inside `src/` (rather than imported from these root
   scripts) specifically because it needs to ship inside the Docker image —
