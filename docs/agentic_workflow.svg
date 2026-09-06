@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 940" width="1600" height="940" role="img" aria-label="Synapse Sentinel: data engineering and agentic AI workflow">
-  <title>Synapse Sentinel — data engineering + agentic AI workflow</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 940" width="1600" height="940" role="img" aria-label="Synaptic: data engineering and agentic AI workflow">
+  <title>Synaptic — data engineering + agentic AI workflow</title>
 
   <defs>
     <style>
@@ -41,7 +41,7 @@
   <rect class="bg" x="0" y="0" width="1600" height="940"/>
 
   <!-- header -->
-  <text class="title" x="48" y="52" font-size="26">Synapse Sentinel — data engineering + agentic AI workflow</text>
+  <text class="title" x="48" y="52" font-size="26">Synaptic — data engineering + agentic AI workflow</text>
   <text class="sub" x="48" y="76" font-size="13.5">How a Synapse failure becomes a diagnosed, cited, human-reviewed suggestion — and how the loop gets cheaper and smarter with every review.</text>
   <line x1="48" y1="96" x2="1552" y2="96" stroke="#D8DEE6" stroke-width="1"/>
 

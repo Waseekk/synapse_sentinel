@@ -6,6 +6,7 @@ import logging
 from datetime import UTC, datetime, timedelta
 
 from src.agent import graph as agent_graph
+from src.agent.nodes import Reasoner
 from src.config import Settings
 from src.core.store import IncidentStore
 from src.emit.ado_boards import BoardsWriter
@@ -30,7 +31,15 @@ class Sentinel:
         # configured; on a fully code-driven workspace retrieve() falls back to
         # the Git-only path.
         self.mdfe = MdfeMetadataReader(settings.mdfe_dsn) if settings.mdfe_dsn else None
-        self.graph = agent_graph.build(settings, self.repo, self.store, self.mdfe)
+
+        critic_reasoner = None
+        if settings.critic_aoai_deployment:
+            critic_settings = settings.model_copy(update={"aoai_deployment": settings.critic_aoai_deployment})
+            critic_reasoner = Reasoner(critic_settings)
+
+        self.graph = agent_graph.build(
+            settings, self.repo, self.store, self.mdfe, critic_reasoner=critic_reasoner
+        )
 
     def run_once(self) -> dict[str, int]:
         now = datetime.now(UTC)

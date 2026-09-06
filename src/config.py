@@ -57,6 +57,11 @@ class Settings(BaseSettings):
     # Azure tenant — see src/ingest/demo_poller.py) ---
     openai_api_key: str | None = None
 
+    # --- Critic (optional independent model for the verification step; unset
+    # falls back to one model end to end, per src/agent/graph.py) ---
+    critic_aoai_deployment: str | None = None   # distinct Azure deployment for the real poller
+    critic_model: str = "gpt-4o-mini"           # distinct public-OpenAI model for the demo poller
+
     # --- Behaviour ---
     max_critic_retries: int = 2
     escalate_after_occurrences: int = 5

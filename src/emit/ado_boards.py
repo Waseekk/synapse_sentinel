@@ -69,7 +69,7 @@ class BoardsWriter:
         patch = [
             {"op": "add", "path": "/fields/System.Title", "value": title[:255]},
             {"op": "add", "path": "/fields/System.Tags",
-             "value": f"synapse-sentinel; fp:{env.fingerprint}; {diagnosis.category}"},
+             "value": f"synaptic; fp:{env.fingerprint}; {diagnosis.category}"},
             {"op": "add", "path": "/fields/Microsoft.VSTS.Common.Severity",
              "value": SEVERITY_MAP.get(diagnosis.severity, "3 - Medium")},
             {"op": "add", "path": "/fields/Microsoft.VSTS.TCM.ReproSteps",
@@ -154,7 +154,7 @@ def _render_body(
         ]
 
     parts.append(
-        "<hr><p><i>Raised by Synapse Sentinel. This agent holds read-only access "
+        "<hr><p><i>Raised by Synaptic. This agent holds read-only access "
         "and has not modified any code. Any change requires a pull request opened "
         "by an engineer.</i></p>"
     )

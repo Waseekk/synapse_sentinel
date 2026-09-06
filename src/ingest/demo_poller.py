@@ -39,8 +39,7 @@ class _OpenAIReasoner(Reasoner):
     Azure tenant to deploy into here."""
 
     def __init__(self, settings: Settings, model: str = "gpt-4o") -> None:
-        self.s = settings
-        self.s.aoai_deployment = model
+        self.s = settings.model_copy(update={"aoai_deployment": model})
         self.client = OpenAI(api_key=settings.openai_api_key)
 
 
@@ -53,7 +52,11 @@ class DemoPoller:
         self.repo = DemoRepo()
         self.mdfe = DemoMdfe()
         reasoner = _OpenAIReasoner(settings)
-        self.graph = agent_graph.build(settings, self.repo, self.store, self.mdfe, reasoner=reasoner)
+        critic_reasoner = _OpenAIReasoner(settings, model=settings.critic_model)
+        self.graph = agent_graph.build(
+            settings, self.repo, self.store, self.mdfe,
+            reasoner=reasoner, critic_reasoner=critic_reasoner,
+        )
         self._faults = itertools.cycle([build_varchar_fault, build_rollup_fault])
 
     def run_once(self) -> dict[str, int]:

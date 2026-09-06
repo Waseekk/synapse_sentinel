@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 950" width="1280" height="950" role="img" aria-label="Synapse Sentinel architecture: read-only incident agent for Azure Synapse">
-  <title>Synapse Sentinel — read-only incident agent for Azure Synapse</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 950" width="1280" height="950" role="img" aria-label="Synaptic architecture: read-only incident agent for Azure Synapse">
+  <title>Synaptic — read-only incident agent for Azure Synapse</title>
 
   <defs>
     <style>
@@ -40,7 +40,7 @@
   <rect class="bg" x="0" y="0" width="1280" height="950"/>
 
   <!-- ================= header ================= -->
-  <text class="title" x="48" y="62" font-size="28">Synapse Sentinel</text>
+  <text class="title" x="48" y="62" font-size="28">Synaptic</text>
   <text class="sub" x="48" y="86" font-size="14.5">Read-only incident agent — detects, explains and proposes fixes for Azure Synapse failures. Never writes code.</text>
   <line x1="48" y1="108" x2="1232" y2="108" stroke="#D8DEE6" stroke-width="1"/>
 
@@ -91,29 +91,24 @@
 
   <!-- ================= column B: ingest ================= -->
   <g>
-    <rect class="card" x="348" y="168" width="236" height="72" rx="6"/>
-    <text class="h" x="366" y="196">Poller</text>
-    <text class="dn" x="366" y="216">MSAL service principal, Reader</text>
-    <text class="dn" x="366" y="231">3 min cycle, overlapping watermark</text>
+    <rect class="card" x="348" y="168" width="236" height="104" rx="6"/>
+    <text class="h" x="366" y="196">Poll &amp; redact</text>
+    <text class="dn" x="366" y="223">Checks Synapse for failed pipeline runs</text>
+    <text class="dn" x="366" y="250">Removes sensitive data from the</text>
+    <text class="dn" x="366" y="265">error before it's stored or sent to AI</text>
   </g>
   <g>
-    <rect class="card" x="348" y="256" width="236" height="72" rx="6"/>
-    <text class="h" x="366" y="284">Redact</text>
-    <text class="dn" x="366" y="304">Strip policy numbers and row values</text>
-    <text class="dn" x="366" y="319">that Synapse echoes into messages</text>
+    <rect class="card" x="348" y="288" width="236" height="72" rx="6"/>
+    <text class="h" x="366" y="316">Fingerprint</text>
+    <text class="dn" x="366" y="336">Normalize GUIDs, timestamps,</text>
+    <text class="dn" x="366" y="351">literals, paths → stable hash</text>
   </g>
   <g>
-    <rect class="card" x="348" y="344" width="236" height="72" rx="6"/>
-    <text class="h" x="366" y="372">Fingerprint</text>
-    <text class="dn" x="366" y="392">Normalize GUIDs, timestamps,</text>
-    <text class="dn" x="366" y="407">literals, paths → stable hash</text>
-  </g>
-  <g>
-    <rect class="card-em" x="348" y="432" width="236" height="96" rx="6"/>
-    <text class="h" x="366" y="460">Dedup gate</text>
-    <text class="dn" x="366" y="480">Seen hash → attach to incident,</text>
-    <text class="dn" x="366" y="495">serve cached fix, no model call</text>
-    <text class="dn" x="366" y="514" fill="#2C7A5B">Stops retry storms and LLM spend</text>
+    <rect class="card-em" x="348" y="376" width="236" height="152" rx="6"/>
+    <text class="h" x="366" y="404">Dedup gate</text>
+    <text class="dn" x="366" y="424">Seen hash → attach to incident,</text>
+    <text class="dn" x="366" y="439">serve cached fix, no model call</text>
+    <text class="dn" x="366" y="458" fill="#2C7A5B">Stops retry storms and LLM spend</text>
   </g>
 
   <!-- ================= column C: agent ================= -->
@@ -172,18 +167,11 @@
     <text class="dn" x="986" y="374">accepted or rejected outcome</text>
   </g>
   <g>
-    <rect class="card" x="968" y="404" width="264" height="88" rx="6"/>
-    <text class="h" x="986" y="432">Power BI</text>
-    <text class="dn" x="986" y="452">Reads the incident store, not Boards</text>
-    <text class="dn" x="986" y="467">MTTR · top clusters · volume trend</text>
-    <text class="dn" x="986" y="482">suggestion acceptance rate</text>
-  </g>
-  <g>
-    <rect class="card" x="968" y="512" width="264" height="88" rx="6" stroke-dasharray="3 3"/>
-    <text class="h" x="986" y="540">Engineer reviews</text>
-    <text class="dn" x="986" y="560">Reads the diff, decides, and opens</text>
-    <text class="dn" x="986" y="575">the pull request by hand.</text>
-    <text class="dn" x="986" y="590" fill="#2C7A5B">The only path code ever changes.</text>
+    <rect class="card" x="968" y="404" width="264" height="88" rx="6" stroke-dasharray="3 3"/>
+    <text class="h" x="986" y="432">Engineer reviews</text>
+    <text class="dn" x="986" y="452">Reads the diff, decides, and opens</text>
+    <text class="dn" x="986" y="467">the pull request by hand.</text>
+    <text class="dn" x="986" y="482" fill="#2C7A5B">The only path code ever changes.</text>
   </g>
 
   <!-- ================= flow arrows ================= -->
@@ -193,10 +181,9 @@
   <path class="flowg" d="M 284,474 L 306,474 L 306,221 L 640,221" marker-end="url(#a-green)" opacity="0.55"/>
 
   <path class="flow" d="M 584,204 L 610,204 L 610,221 L 640,221" marker-end="url(#a-steel)"/>
-  <path class="flow" d="M 466,240 L 466,256" marker-end="url(#a-steel)"/>
-  <path class="flow" d="M 466,328 L 466,344" marker-end="url(#a-steel)"/>
-  <path class="flow" d="M 466,416 L 466,432" marker-end="url(#a-steel)"/>
-  <path class="flow" d="M 584,480 L 600,480 L 600,700 L 1100,700 L 1100,600" marker-end="url(#a-steel)" opacity="0.5"/>
+  <path class="flow" d="M 466,272 L 466,288" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 466,360 L 466,376" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 584,452 L 600,452 L 600,700 L 1252,700 L 1252,340 L 1232,340" marker-end="url(#a-steel)" opacity="0.5"/>
   <text class="dn" x="616" y="694" fill="#7A879A">cached resolution path — no model call</text>
 
   <path class="flow" d="M 780,254 L 780,272" marker-end="url(#a-steel)"/>
@@ -207,7 +194,10 @@
   <path class="flow" d="M 912,564 L 950,564 L 950,232 L 968,232" marker-end="url(#a-steel)"/>
   <path class="flow" d="M 1100,276 L 1100,296" marker-end="url(#a-steel)"/>
   <path class="flow" d="M 1100,384 L 1100,404" marker-end="url(#a-steel)"/>
-  <path class="flow" d="M 1100,492 L 1100,512" marker-end="url(#a-steel)"/>
+
+  <!-- human-in-the-loop: reviewer verdict written back to the incident store -->
+  <path class="loop" d="M 968,458 L 946,458 Q 936,458 936,448 L 936,332 Q 936,322 946,322 L 968,322" marker-end="url(#a-amber)"/>
+  <text class="dn" x="932" y="410" transform="rotate(-90 932 410)">verdict via /feedback</text>
 
   <!-- ================= signature: the absent write path ================= -->
   <line x1="48" y1="748" x2="1232" y2="748" stroke="#D8DEE6" stroke-width="1"/>

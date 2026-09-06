@@ -43,7 +43,7 @@ class EmailWriter:
 
         recipients = self._recipients
         msg = MIMEMultipart("alternative")
-        msg["Subject"] = f"[Synapse Sentinel] {env.pipeline_name} — {diagnosis.category}"
+        msg["Subject"] = f"[Synaptic] {env.pipeline_name} — {diagnosis.category}"
         msg["From"] = self.s.smtp_user
         msg["To"] = ", ".join(recipients)
         msg.attach(MIMEText(_render_body(env, diagnosis, suggestion, occurrences), "html"))

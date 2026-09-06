@@ -1,4 +1,4 @@
-# Synapse Sentinel
+# Synaptic
 
 An agent that watches Azure Synapse for failures, explains why they happened, and proposes fixes as reviewable diffs. It holds read-only access to the codebase and cannot modify it.
 

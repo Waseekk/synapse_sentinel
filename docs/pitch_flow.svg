@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 780" width="1600" height="780" role="img" aria-label="Synaptic pitch flow: pipeline failure to a human-reviewed fix">
+  <title>Synaptic — pitch flow</title>
+
+  <defs>
+    <style>
+      .bg      { fill: #F6F7F9; }
+      .card    { fill: #FFFFFF; stroke: #D8DEE6; stroke-width: 1.25; }
+      .card-em { fill: #FFFFFF; stroke: #46688A; stroke-width: 2; }
+      .card-crit { fill: #FFFFFF; stroke: #C87A24; stroke-width: 2; }
+      .lane-trigger  { fill: #EAF0F8; }
+      .lane-agent    { fill: #F1EAFB; }
+      .lane-outcome  { fill: #E7F5EC; }
+      .title   { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-weight: 700; fill: #0E1A2B; }
+      .sub     { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-weight: 400; fill: #6B7A8C; }
+      .band    { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-weight: 700; fill: #46607E;
+                 font-size: 12px; letter-spacing: 1.4px; }
+      .h       { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-weight: 600; font-size: 16px; fill: #0E1A2B; }
+      .d       { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; font-size: 10.5px; fill: #7A879A; }
+      .dn      { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 12px; fill: #7A879A; }
+      .flow    { stroke: #46688A; stroke-width: 1.6; fill: none; }
+      .flowg   { stroke: #2C7A5B; stroke-width: 1.6; fill: none; }
+      .skip    { stroke: #8B98A8; stroke-width: 1.5; fill: none; stroke-dasharray: 6 4; opacity: 0.85; }
+    </style>
+
+    <marker id="a-steel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#46688A"/>
+    </marker>
+    <marker id="a-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2C7A5B"/>
+    </marker>
+    <marker id="a-grey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8B98A8"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1600" height="780"/>
+
+  <!-- header -->
+  <text class="title" x="48" y="52" font-size="26">Synaptic — the pitch flow</text>
+  <text class="sub" x="48" y="76" font-size="13.5">A failed pipeline becomes a diagnosed, cited fix — emailed and filed automatically, applied only by a human.</text>
+  <line x1="48" y1="96" x2="1552" y2="96" stroke="#D8DEE6" stroke-width="1"/>
+
+  <!-- ============ LANE 1: TRIGGER & DEDUP ============ -->
+  <rect class="lane-trigger" x="24" y="108" width="1552" height="140" rx="14"/>
+  <text class="band" x="48" y="132">TRIGGER &amp; DEDUP</text>
+
+  <g>
+    <rect class="card" x="48" y="148" width="500" height="84" rx="6"/>
+    <text class="h" x="66" y="178">A pipeline run fails</text>
+    <text class="dn" x="66" y="200">Same pipeline, run again on its own schedule —</text>
+    <text class="dn" x="66" y="216">not a retry, a brand-new run</text>
+  </g>
+
+  <g>
+    <rect class="card-em" x="608" y="148" width="580" height="84" rx="6"/>
+    <text class="h" x="626" y="178">Same fault, seen before?</text>
+    <text class="dn" x="626" y="200" fill="#8B98A8">Known → bump occurrence count, skip everything below</text>
+    <text class="dn" x="626" y="216" fill="#2C7A5B">New → the only path that reaches an AI model</text>
+  </g>
+
+  <path class="flowg" d="M 548,190 L 608,190" marker-end="url(#a-green)"/>
+
+  <!-- new fault drops into the agent lane -->
+  <path class="flowg" d="M 900,232 L 900,258 L 90,258 L 90,300" marker-end="url(#a-green)"/>
+  <text class="dn" x="120" y="252" fill="#2C7A5B">new fault →</text>
+
+  <!-- ============ LANE 2: AI AGENT ============ -->
+  <rect class="lane-agent" x="24" y="266" width="1552" height="212" rx="14"/>
+  <text class="band" x="48" y="290">AI AGENT — LANGGRAPH REASONING (retrieve → classify → diagnose → suggest → verify)</text>
+
+  <g>
+    <rect class="card" x="48" y="308" width="270" height="130" rx="6"/>
+    <text class="h" x="66" y="338">1 · Retrieve</text>
+    <text class="dn" x="66" y="360">Exact code artifact by name, plus</text>
+    <text class="dn" x="66" y="376">past accepted fixes on this pipeline</text>
+  </g>
+
+  <g>
+    <rect class="card" x="352" y="308" width="270" height="130" rx="6"/>
+    <text class="h" x="370" y="338">2 · Classify</text>
+    <text class="dn" x="370" y="360">data quality · config · capacity ·</text>
+    <text class="dn" x="370" y="376">code defect · transient infra</text>
+  </g>
+
+  <g>
+    <rect class="card" x="656" y="308" width="270" height="130" rx="6"/>
+    <text class="h" x="674" y="338">3 · Diagnose</text>
+    <text class="dn" x="674" y="360">Root cause, cited to file path</text>
+    <text class="dn" x="674" y="376">and notebook cell</text>
+    <text class="dn" x="674" y="394">Severity from what happened</text>
+    <text class="dn" x="674" y="410">before the error, not just the error line</text>
+  </g>
+
+  <g>
+    <rect class="card" x="960" y="308" width="270" height="130" rx="6"/>
+    <text class="h" x="978" y="338">4 · Suggest</text>
+    <text class="dn" x="978" y="360">Unified diff as text, never applied,</text>
+    <text class="dn" x="978" y="376">plus the expected improvement</text>
+  </g>
+
+  <g>
+    <rect class="card-crit" x="1264" y="308" width="288" height="130" rx="6"/>
+    <text class="h" x="1282" y="338">5 · Critic</text>
+    <text class="dn" x="1282" y="360">Every identifier claimed must exist</text>
+    <text class="dn" x="1282" y="376">in the retrieved code, checked before</text>
+    <text class="dn" x="1282" y="392">an independent adversarial pass</text>
+    <text class="dn" x="1282" y="410" fill="#C87A24">Unverified suggestions are labeled,</text>
+    <text class="dn" x="1282" y="424" fill="#C87A24">never hidden</text>
+  </g>
+
+  <path class="flow" d="M 318,373 L 352,373" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 622,373 L 656,373" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 926,373 L 960,373" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 1230,373 L 1264,373" marker-end="url(#a-steel)"/>
+
+  <!-- ============ LANE 3: OUTCOME ============ -->
+  <rect class="lane-outcome" x="24" y="496" width="1552" height="230" rx="14"/>
+  <text class="band" x="48" y="520">OUTCOME — EMAIL, ADO BOARD, AND A HUMAN WHO DECIDES</text>
+
+  <g>
+    <rect class="card" x="48" y="538" width="360" height="100" rx="6"/>
+    <text class="h" x="66" y="566">Email</text>
+    <text class="dn" x="66" y="588">Same narrative as the ticket, sent to</text>
+    <text class="dn" x="66" y="604">the pipeline's owners directly</text>
+  </g>
+
+  <g>
+    <rect class="card" x="440" y="538" width="360" height="100" rx="6" stroke-dasharray="3 3"/>
+    <text class="h" x="458" y="566">Azure DevOps board</text>
+    <text class="dn" x="458" y="588">One bug per fingerprint, tagged for</text>
+    <text class="dn" x="458" y="604">dedup — the only outbound write</text>
+  </g>
+
+  <g>
+    <rect class="card-em" x="832" y="538" width="720" height="150" rx="6"/>
+    <text class="h" x="850" y="566">Human in the loop — the only place code changes</text>
+    <text class="dn" x="850" y="590">An engineer reads the diff on the dashboard or in the ticket, then</text>
+    <text class="dn" x="850" y="606">records a verdict: accepted · rejected · modified</text>
+    <text class="dn" x="850" y="628" fill="#2C7A5B">The agent never commits. A PR is always opened by a person.</text>
+    <text class="dn" x="850" y="648" fill="#2C7A5B">Accepted fixes feed back into Retrieve — the model gets better</text>
+    <text class="dn" x="850" y="664" fill="#2C7A5B">at this pipeline with every review, not just more active.</text>
+  </g>
+
+  <path class="flow" d="M 228,478 L 228,538" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 620,478 L 620,538" marker-end="url(#a-steel)"/>
+  <path class="flow" d="M 1500,478 L 1500,510 L 1192,510 L 1192,538" marker-end="url(#a-steel)"/>
+
+  <!-- feedback loop back into the agent -->
+  <path class="flowg" d="M 832,613 L 20,613 L 20,373 L 48,373" marker-end="url(#a-green)"/>
+
+  <line x1="48" y1="748" x2="1552" y2="748" stroke="#D8DEE6" stroke-width="1"/>
+  <text class="d" x="48" y="768">Data Insightopia · MetLife Bangladesh — AI incident triage for Azure Synapse</text>
+  <text class="d" x="1552" y="768" text-anchor="end">pitch view — see architecture.svg for the full technical + security reference</text>
+</svg>

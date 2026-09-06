@@ -1,6 +1,6 @@
 # Architecture
 
-Synapse Sentinel watches Azure Synapse pipeline runs for failures, explains why they
+Synaptic watches Azure Synapse pipeline runs for failures, explains why they
 happened, and proposes a fix as a reviewable diff. It never modifies code — see
 [README.md](../README.md) for the three structural controls that make read-only a
 guarantee rather than a prompt instruction.
@@ -19,28 +19,25 @@ poll run history ──► redact ──► fingerprint ──► dedup gate ─
                                                           └──── rejected ─────────┘
 ```
 
-1. **Poll.** `SynapseClient` queries Synapse run history for failed pipeline
-   runs, then failed activities within each run, then (for notebooks) the
-   Spark application trace — three API hops to get from "a run failed" to the
-   actual Python/SQL error.
-2. **Redact.** Every error string and trace is scrubbed of policy numbers,
-   national IDs, and other identifying values before it is persisted or sent
-   to a model.
-3. **Fingerprint.** The cleaned error is normalized into a stable hash that
+1. **Poll & redact.** `SynapseClient` fetches failed pipeline runs from
+   Synapse, drills down to the actual Python/SQL error, and scrubs out
+   anything identifying (policy numbers, national IDs, etc.) before it's
+   saved or sent to a model.
+2. **Fingerprint.** The cleaned error is normalized into a stable hash that
    ignores GUIDs, timestamps, row numbers and other noise that varies between
    otherwise-identical failures.
-4. **Dedup gate.** `IncidentStore.record_occurrence` looks the fingerprint up
+3. **Dedup gate.** `IncidentStore.record_occurrence` looks the fingerprint up
    in Postgres. A known fault short-circuits straight to an occurrence
    comment on the existing ticket — no model call. A new fault proceeds into
    the agent graph.
-5. **Agent graph** (LangGraph): `retrieve → classify → diagnose → suggest →
+4. **Agent graph** (LangGraph): `retrieve → classify → diagnose → suggest →
    critic`, looping back to `diagnose` on rejection, up to
    `max_critic_retries` times.
-6. **Emit.** The result — diagnosis plus a suggestion that is either
+5. **Emit.** The result — diagnosis plus a suggestion that is either
    "verified against source" or explicitly labeled "UNVERIFIED" — is saved to
    Postgres, filed as an Azure DevOps bug (tagged with the fingerprint for
    dedup that survives restarts), and optionally emailed.
-7. **Dashboard.** `GET /incidents` renders the incident table straight out of
+6. **Dashboard.** `GET /incidents` renders the incident table straight out of
    Postgres, with inline Accept/Reject/Modified feedback buttons that close
    the loop (`POST /feedback`).
 
@@ -204,15 +201,15 @@ to solve it):
   TypedDict, plus `Reasoner` (the Azure OpenAI client wrapper; every node
   takes a `Reasoner` instance as a parameter rather than importing one
   directly, which is what makes it possible to hand `critic` a different
-  instance than the rest — see `graph.py`). Notable behavior:
+  instance than the rest (see `graph.py`). Notable behavior:
   - `classify` sorts every fault into one of five categories: `data_quality`,
     `config`, `capacity`, `code_defect`, `transient_infra`. The first four are
-    **persistent** — the cause doesn't change between one attempt and the
+    **persistent**: the cause doesn't change between one attempt and the
     next, so every retry (the activity's own built-in retry policy, or the
     next scheduled trigger run entirely) fails identically, and the
     fingerprint recurs until someone actually fixes the pipeline/notebook/
-    schema. `transient_infra` is the deliberate exception — a network blip, a
-    momentary Spark-pool capacity shortage, a throttling hit — conditions
+    schema. `transient_infra` is the deliberate exception: a network blip, a
+    momentary Spark-pool capacity shortage, or a throttling hit, conditions
     that may simply be gone by the next attempt, which is why Synapse has
     activity-level retry in the first place. This category exists so a fault
     that shows up once and never repeats isn't escalated the same way a

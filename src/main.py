@@ -76,7 +76,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Synapse Sentinel",
+    title="Synaptic",
     description="Read-only incident agent for Azure Synapse. Suggests; never modifies.",
     version="1.0.0",
     lifespan=lifespan,
@@ -288,8 +288,8 @@ def incidents_page() -> str:
         for r in rows
     )
     return (
-        f"<html><head><title>Synapse Sentinel</title><style>{_PAGE_CSS}</style></head><body>"
-        "<h1>Synapse Sentinel — Incidents</h1>"
+        f"<html><head><title>Synaptic</title><style>{_PAGE_CSS}</style></head><body>"
+        "<h1>Synaptic — Incidents</h1>"
         f"{_status_bar_html()}"
         f"{stat_row}"
         "<table><tr><th>Pipeline</th><th>Category</th><th>Severity</th>"
